@@ -605,8 +605,8 @@ label.keep{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13p
 </style>
 <style id="mpCss2">
 /* ===== Clean & Split family: extra designs ===== */
-.mp-cleandark,.mp-cleantint,.mp-cleanbadge,.mp-splitrev,.mp-splitdiag,.mp-splitcircle{font-style:normal}
-.mp-cleandark .t-n,.mp-cleantint .t-n,.mp-cleanbadge .t-n,.mp-splitdiag .t-n{font-family:Arial,Helvetica,sans-serif;font-weight:900;letter-spacing:-.025em}
+.mp-cleandark,.mp-cleantint,.mp-splitrev,.mp-splitdiag,.mp-splitcircle{font-style:normal}
+.mp-cleandark .t-n,.mp-cleantint .t-n,.mp-splitdiag .t-n{font-family:Arial,Helvetica,sans-serif;font-weight:900;letter-spacing:-.025em}
 /* 3 clean dark */
 .mp-cleandark{background:#0f172a;color:#fff}
 .mp-cleandark .cdw,.mp-cleantint .cdw{position:absolute;border-radius:5mm;overflow:hidden}
@@ -624,14 +624,6 @@ label.keep{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13p
 .mp-cleantint .t-n{color:var(--d)}
 .mp-cleantint .pl{background:#fff;border-radius:4mm;border-left:3mm solid var(--c);padding:3% 4%;box-shadow:0 2mm 6mm #0002}
 .mp-cleantint .t-p{color:var(--c)}.mp-cleantint .t-a{color:var(--d)}
-/* 5 clean badge */
-.mp-cleanbadge{background:#f5f6f8;color:#0f1b3d}
-.mp-cleanbadge .cdw{position:absolute;border-radius:5mm;overflow:hidden;box-shadow:0 2mm 6mm #0003;border:1px solid #e2e8f0}
-.mp-cleanbadge .tgw{position:absolute;background:var(--c);color:#fff;border-radius:99px;display:flex;align-items:center;justify-content:center;letter-spacing:.12em;font-weight:800}
-.mp-cleanbadge .t-n{color:#0f1b3d}
-.mp-cleanbadge .nmw{position:absolute;display:flex;flex-direction:column;justify-content:center;gap:4%}
-.mp-cleanbadge .bd{position:absolute;border-radius:50%;background:var(--c);border:2mm solid #fff;box-shadow:0 2mm 7mm #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3%;padding:0 7%}
-.mp-cleanbadge .t-p,.mp-cleanbadge .t-a{color:#fff}
 /* 6 split reverse */
 .mp-splitrev{background:var(--d)}
 .mp-splitrev .pn{position:absolute;right:0;top:0;width:50%;height:100%;background:linear-gradient(200deg,var(--c),var(--d));display:flex;flex-direction:column;justify-content:center;gap:3%;padding:3% 3% 3% 12%}
@@ -663,6 +655,53 @@ label.keep{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13p
 .mp-splitcircle .t-n{color:#fff;text-shadow:.5mm .5mm 0 #0005}
 .mp-splitcircle .pp{background:var(--d);border-radius:3mm;padding:2% 4%}
 .mp-splitcircle .t-p,.mp-splitcircle .t-a,.mp-splitcircle .t-u{color:#fff}
+/* ===== v2: layout fixes + decoration (clean & split families) ===== */
+/* name box takes all free space and sits right above the price -> no gap, no cut-off */
+.mp-clean .rtw,.mp-cleandark .rtw,.mp-cleantint .rtw{gap:2.2%;justify-content:flex-start}
+.mp-clean .rtw .t-n,.mp-cleandark .rtw .t-n,.mp-cleantint .rtw .t-n,
+.mp-split .pn .t-n,.mp-splitrev .pn .t-n,.mp-splitdiag .pn .t-n,.mp-splitcircle .pn .t-n{flex:1 1 0!important;height:auto!important;min-height:0!important;display:flex!important;align-items:safe center;justify-content:center;text-align:center;padding-bottom:1.2mm;background:linear-gradient(90deg,transparent,var(--gl,#ffc400),transparent) bottom center/55% .7mm no-repeat}
+.mp-clean .rtw>*,.mp-cleandark .rtw>*,.mp-cleantint .rtw>*,.mp-split .pn>*,.mp-splitrev .pn>*,.mp-splitdiag .pn>*,.mp-splitcircle .pn>*{flex-shrink:0}
+.mp-clean .rtw>.t-n,.mp-cleandark .rtw>.t-n,.mp-cleantint .rtw>.t-n,.mp-split .pn>.t-n,.mp-splitrev .pn>.t-n,.mp-splitdiag .pn>.t-n,.mp-splitcircle .pn>.t-n{flex-shrink:1}
+.mp-clean .ln,.mp-cleandark .ln{display:none}
+.mp-clean .rtw .t-n{--gl:var(--c)}.mp-cleantint .rtw .t-n{--gl:var(--c)}.mp-cleandark .rtw .t-n{--gl:#ffc400}.mp-splitdiag .pn .t-n{--gl:var(--c)}
+/* pill tags */
+.mp-split .tgw,.mp-splitrev .tgw,.mp-splitdiag .tgw,.mp-splitcircle .tgw{border-radius:99px;letter-spacing:.14em;font-weight:800;box-shadow:0 .8mm 0 #0004}
+/* ---- Clean family ---- */
+.mp-clean{background:linear-gradient(180deg,#fff,#eaeff6)}
+.mp-clean::before,.mp-cleantint::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,var(--c) 0 4.5%,transparent 4.6%),linear-gradient(315deg,var(--c) 0 4.5%,transparent 4.6%)}
+.mp-cleandark::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 88% 6%,var(--c),transparent 40%),radial-gradient(circle at 8% 96%,var(--c),transparent 34%);opacity:.38}
+.mp-clean .cdw,.mp-cleantint .cdw{border:1.3mm solid #fff;box-shadow:0 0 0 .55mm var(--c),0 2mm 6mm #0004}
+.mp-cleandark .cdw{border:1.2mm solid #ffc400;box-shadow:0 0 0 .5mm #0f172a,0 2mm 7mm #000a}
+.mp-clean .pl{background:linear-gradient(160deg,#2b2b2b,#050505);border:.5mm solid #ffc400;border-bottom:2mm solid var(--c);outline:.3mm dashed #ffffff55;outline-offset:-1.8mm}
+.mp-cleandark .pl{background:linear-gradient(160deg,var(--c),var(--d));border:.5mm solid #ffc400;outline:.3mm dashed #ffffff66;outline-offset:-1.8mm}
+.mp-cleantint .pl{outline:.3mm dashed var(--c);outline-offset:-1.8mm}
+.mp-clean .tgw,.mp-cleandark .tgw{box-shadow:0 .8mm 0 #0003}
+/* ---- Split family ---- */
+.mp-split .pn{background:radial-gradient(circle at 14% 8%,#ffffff47,transparent 42%),radial-gradient(#ffffff1f 1.1px,transparent 1.6px) 0 0/3.6mm 3.6mm,linear-gradient(160deg,var(--c),var(--d))}
+.mp-splitrev .pn{background:radial-gradient(circle at 86% 8%,#ffffff47,transparent 42%),radial-gradient(#ffffff1f 1.1px,transparent 1.6px) 0 0/3.6mm 3.6mm,linear-gradient(200deg,var(--c),var(--d))}
+.mp-splitcircle .pn{background:radial-gradient(circle at 14% 8%,#ffffff47,transparent 42%),radial-gradient(#ffffff1f 1.1px,transparent 1.6px) 0 0/3.6mm 3.6mm,linear-gradient(160deg,var(--c),var(--d))}
+.mp-splitdiag .pn{background:radial-gradient(color-mix(in srgb,var(--c) 16%,transparent) 1.1px,transparent 1.6px) 0 0/3.6mm 3.6mm}
+.mp-split .pp{background:linear-gradient(180deg,#fff7a8,#ffe600 45%,#ffc400);border:.7mm solid #fff;outline:.35mm dashed #0000004d;outline-offset:-1.7mm}
+.mp-splitrev .pp{background:linear-gradient(180deg,#fff,#eceff3);border:.7mm solid #ffc400;outline:.35mm dashed #00000030;outline-offset:-1.7mm}
+.mp-splitdiag .pp{background:linear-gradient(160deg,var(--c),var(--d));border:.7mm solid #fff;outline:.35mm dashed #ffffff80;outline-offset:-1.7mm}
+.mp-splitcircle .pp{background:linear-gradient(160deg,var(--d),#000);border:.7mm solid #ffc400;outline:.35mm dashed #ffffff55;outline-offset:-1.7mm}
+.mp-splitdiag .st2{background:linear-gradient(160deg,var(--c),var(--d))}
+.mp-splitcircle .cc{border-color:#fff;box-shadow:0 0 0 1.6mm #ffc400,0 0 0 2.6mm var(--d),0 3mm 8mm #0006}
+.mp-split .tgw,.mp-splitrev .tgw,.mp-splitdiag .tgw,.mp-splitcircle .tgw{max-width:100%;min-width:0;overflow:hidden}.mp .tgw .t-k{overflow:hidden}
+/* keep content clear of the slanted photo edge (portrait) and give names room */
+.mp-split.pt .pn{padding:9% 6% 3%}
+.mp-splitrev.pt .pn{padding:3% 6% 9%}
+.mp-splitdiag.pt .pn{padding:8% 6% 3%}
+.mp-splitcircle.pt .pn{padding:12% 6% 3%}
+.mp-split.pt .pp,.mp-splitrev.pt .pp,.mp-splitdiag.pt .pp,.mp-splitcircle.pt .pp{padding:1.5% 4%}
+@supports not (align-items:safe center){.mp-clean .rtw .t-n,.mp-cleandark .rtw .t-n,.mp-cleantint .rtw .t-n,.mp-split .pn .t-n,.mp-splitrev .pn .t-n,.mp-splitdiag .pn .t-n,.mp-splitcircle .pn .t-n{align-items:flex-start}}
+/* gold edge strip on the slanted photo edge */
+.mp-split .gl,.mp-splitrev .gl{position:absolute;pointer-events:none;background:linear-gradient(180deg,#fff3a0,#ffc400)}
+.mp-split .gl{right:0;top:0;width:62%;height:100%;clip-path:polygon(14% 0,16.2% 0,2.2% 100%,0 100%)}
+.mp-split.pt .gl{width:100%;height:56%;clip-path:polygon(0 100%,100% 90%,100% 85.5%,0 95.5%)}
+.mp-splitrev .gl{left:0;top:0;width:62%;height:100%;clip-path:polygon(100% 0,97.8% 0,83.8% 100%,86% 100%)}
+.mp-splitrev.pt .gl{width:100%;height:56%;top:44%;clip-path:polygon(0 10%,100% 0,100% 4.5%,0 14.5%)}
+
 </style>
 </head>
 <body>
@@ -943,6 +982,12 @@ return`<div class="p vs" style="width:${w}mm;height:${h}mm"><img class="bn" src=
 const poster=(it,k,w,h,z)=>{const html=TPL[k].d==='m'?((window.mktDesign&&$('#dsn')&&$('#dsn').value!=='classic')?mktDesign(it,k,w,h,$('#dsn').value):pMkt(it,TPL[k],w,h)):pVs(it,TPL[k],w,h,z==='half'||z==='third');const vars=`--flyer-fit:${it.photoFit||'contain'};--flyer-zoom:${(Number(it.photoZoom)||100)/100};--flyer-x:${it.photoX??50}%;--flyer-y:${it.photoY??50}%;`;return html.replace('style="width:',`style="${vars}width:`)};
 function fit(r){
  const nameSelector='.t-n,.hn,.nm,.poster-name,.poster-desc,.bt';
+ // Size prices/labels FIRST so the flexible name box knows its real height.
+ r.querySelectorAll('[data-fit]').forEach(e=>{
+  if(e.matches(nameSelector))return;
+  let size=+e.dataset.fit,n=0;e.style.fontSize=size+'mm';
+  while((e.scrollWidth>e.clientWidth+1||(!e.dataset.nh&&e.scrollHeight>e.clientHeight+1))&&n++<100&&size>1.5){size*=.95;e.style.fontSize=size+'mm'}
+ });
  // Use one shared size across every selected product in this output batch,
  // including products that continue onto later A4/A5 pages.
  const names=[...r.querySelectorAll(nameSelector)].filter(e=>e.dataset.fit||e.matches('.bt'));
@@ -1263,7 +1308,7 @@ g('wsort').onchange=()=>{if(g('wrep').innerHTML)g('wgo').onclick()};
 </script>
 <script>(()=>{
 const CAT={butch:{k:'FRESH',e:'🥩',c:'#e30613',d:'#6b0008',g:'#ff4d57'},fish:{k:'FRESH',e:'🐟',c:'#0b78b8',d:'#04324f',g:'#35c2ff'},veg:{k:'FRESH',e:'🥦',c:'#17a34a',d:'#064e22',g:'#4dff88'},nonfood:{k:'OFFER',e:'🛒',c:'#7c3aed',d:'#2e1065',g:'#c4a1ff'}};
-const DS={clean:'1 · Clean Modern',editorial:'2 · Premium Editorial',freshmarket:'3 · Fresh Market Pro',luxe:'4 · Minimal Luxe',split:'2 · Modern Split',cleandark:'3 · Clean Dark',cleantint:'4 · Clean Tint',cleanbadge:'5 · Clean Badge',splitrev:'6 · Split Reverse',splitdiag:'7 · Split White',splitcircle:'8 · Split Circle',of1:'6 · Offer · Green Classic',of2:'7 · Offer · Dark Red',of3:'8 · Offer · Emerald',of4:'9 · Offer · Maroon Gold',of5:'10 · Offer · Cream Clean',of6:'11 · Offer · Navy',of7:'12 · Offer · Market Orange',of8:'13 · Offer · Forest'};
+const DS={clean:'1 · Clean Modern',editorial:'2 · Premium Editorial',freshmarket:'3 · Fresh Market Pro',luxe:'4 · Minimal Luxe',split:'2 · Modern Split',cleandark:'3 · Clean Dark',cleantint:'4 · Clean Tint',splitrev:'5 · Split Reverse',splitdiag:'6 · Split White',splitcircle:'7 · Split Circle',of1:'6 · Offer · Green Classic',of2:'7 · Offer · Dark Red',of3:'8 · Offer · Emerald',of4:'9 · Offer · Maroon Gold',of5:'10 · Offer · Cream Clean',of6:'11 · Offer · Navy',of7:'12 · Offer · Market Orange',of8:'13 · Offer · Forest'};
 const star=(n,a,b)=>'polygon('+Array.from({length:n*2},(_,i)=>{const r=i%2?a:b,t=Math.PI*i/n;return(50+r*Math.sin(t)).toFixed(1)+'% '+(50-r*Math.cos(t)).toFixed(1)+'%'}).join(',')+')';
 const ST=star(14,38,50);
 const OF={of1:['#08752d','#e90020','#ffeb00',0],of2:['#111827','#ff172a','#facc15',0],of3:['#006847','#d90016','#ffffff',0],of4:['#7b1113','#ffca05','#ffffff',0],of5:['#f4f1e8','#c8102e','#172554',1],of6:['#14213d','#fca311','#ffffff',0],of7:['#fff3e0','#b91c1c','#166534',1],of8:['#123b2a','#fef08a','#f97316',0]};
@@ -1290,27 +1335,21 @@ window.mktDesign=function(it,k,w,h,dsn){
  const UN=(f)=>unit?T('t-u',f,unit):'';
 
  const cleanLike=(cls,extra)=>{const s=land?h:w*.8;
-  return root(cls,`${extra||''}<div class="cdw" style="${land?`left:${w*.03}mm;top:${h*.06}mm;width:${w*.55}mm;height:${h*.88}mm`:`left:${w*.05}mm;top:${h*.04}mm;width:${w*.9}mm;height:${h*.5}mm`}">${ph}</div><div class="rtw" style="${land?`left:${w*.6}mm;top:${h*.06}mm;width:${w*.37}mm;height:${h*.88}mm`:`left:${w*.05}mm;top:${h*.56}mm;width:${w*.9}mm;height:${h*.42}mm`}"><div class="tgw">${T('t-k',s*.07,discount||C.k)}</div>${T('t-n',s*(land?.16:.12),nm,`height:${s*.3}mm;flex:0 0 auto`)}<div class="ln"></div><div class="pl">${T('t-p',s*.3,pr)}${T('t-a',s*.055,'AED'+(unit?' · '+unit:''))}</div></div>`)};
+  return root(cls,`${extra||''}<div class="cdw" style="${land?`left:${w*.03}mm;top:${h*.06}mm;width:${w*.55}mm;height:${h*.88}mm`:`left:${w*.05}mm;top:${h*.035}mm;width:${w*.9}mm;height:${h*.44}mm`}">${ph}</div><div class="rtw" style="${land?`left:${w*.6}mm;top:${h*.06}mm;width:${w*.37}mm;height:${h*.88}mm`:`left:${w*.05}mm;top:${h*.495}mm;width:${w*.9}mm;height:${h*.48}mm`}"><div class="tgw">${T('t-k',s*.07,discount||C.k)}</div>${T('t-n',s*.3,nm)}<div class="ln"></div><div class="pl">${T('t-p',s*.235,pr)}${T('t-a',s*.055,'AED'+(unit?' · '+unit:''))}</div></div>`)};
  if(dsn==='cleandark')return cleanLike('cleandark');
  if(dsn==='cleantint')return cleanLike('cleantint','<div class="bgt"></div>');
- if(dsn==='cleanbadge'){const s=land?h:w*.8,d=land?h*.54:Math.min(w*.46,h*.3);
-  const card=land?`left:${w*.03}mm;top:${h*.07}mm;width:${w*.55}mm;height:${h*.86}mm`:`left:${w*.05}mm;top:${h*.04}mm;width:${w*.9}mm;height:${h*.56}mm`;
-  const bd=land?`left:${w*.52}mm;top:${h*.38}mm`:`left:${w-w*.05-d}mm;top:${h*.6-d*.5}mm`;
-  const tg=land?`left:${w*.6}mm;top:${h*.07}mm;width:${w*.22}mm;height:${h*.065}mm`:`left:${w*.05}mm;top:${h*.64}mm;width:${w*.4}mm;height:${h*.05}mm`;
-  const nmB=land?`left:${w*.6}mm;top:${h*.15}mm;width:${w*.37}mm;height:${h*.22}mm`:`left:${w*.05}mm;top:${h*.775}mm;width:${w*.9}mm;height:${h*.19}mm`;
-  return root('cleanbadge',`<div class="cdw" style="${card}">${ph}</div><div class="tgw" style="${tg}">${T('t-k',(land?h*.065:h*.05)*.55,discount||C.k)}</div><div class="nmw" style="${nmB}">${T('t-n',s*.16,nm,`height:${land?h*.22:h*.19}mm`)}</div><div class="bd" style="${bd};width:${d}mm;height:${d}mm">${T('t-p',d*.34,pr)}${T('t-a',d*.075,'AED'+(unit?' · '+unit:''))}</div>`)}
  if(dsn==='splitrev'){const s=land?h:w*.75;
-  return root('splitrev',`<div class="pn"><div class="tgw">${T('t-k',s*.09,discount||C.k)}</div>${T('t-n',s*.17,nm,`height:${s*.34}mm`)}<div class="pp">${T('t-p',s*.34,pr)}${T('t-a',s*.06,'AED')}</div>${UN(s*.06)}</div><div class="ph">${ph}</div>`)}
+  return root('splitrev',`<div class="pn"><div class="tgw">${T('t-k',s*(land?.065:.075),discount||C.k)}</div>${T('t-n',s*.3,nm)}<div class="pp">${T('t-p',land?s*.26:s*.19,pr)}${T('t-a',s*.06,'AED')}</div>${UN(s*.06)}</div><div class="ph">${ph}</div><div class="gl"></div>`)}
  if(dsn==='splitdiag'){const s=land?h:w*.75;
-  return root('splitdiag',`<div class="st2"></div><div class="ph">${ph}</div><div class="pn"><div class="tgw">${T('t-k',s*.09,discount||C.k)}</div>${T('t-n',s*.17,nm,`height:${s*.34}mm`)}<div class="pp">${T('t-p',s*.34,pr)}${T('t-a',s*.06,'AED')}</div>${UN(s*.06)}</div>`)}
+  return root('splitdiag',`<div class="st2"></div><div class="ph">${ph}</div><div class="pn"><div class="tgw">${T('t-k',s*(land?.065:.075),discount||C.k)}</div>${T('t-n',s*.3,nm)}<div class="pp">${T('t-p',land?s*.26:s*.19,pr)}${T('t-a',s*.06,'AED')}</div>${UN(s*.06)}</div>`)}
  if(dsn==='splitcircle'){const s=land?h:w*.75,d=land?h*.84:Math.min(w*.78,h*.5),cc=land?`left:${w*.46-d*.12}mm;top:${h*.08}mm`:`left:${(w-d)/2}mm;top:${h*.05}mm`;
-  return root('splitcircle',`<div class="pn"><div class="tgw">${T('t-k',s*.09,discount||C.k)}</div>${T('t-n',s*.17,nm,`height:${s*.34}mm`)}<div class="pp">${T('t-p',s*.34,pr)}${T('t-a',s*.06,'AED')}</div>${UN(s*.06)}</div><div class="cc" style="${cc};width:${d}mm;height:${d}mm">${ph}</div>`)}
+  return root('splitcircle',`<div class="pn"><div class="tgw">${T('t-k',s*(land?.065:.075),discount||C.k)}</div>${T('t-n',s*.3,nm)}<div class="pp">${T('t-p',land?s*.26:s*.19,pr)}${T('t-a',s*.06,'AED')}</div>${UN(s*.06)}</div><div class="cc" style="${cc};width:${d}mm;height:${d}mm">${ph}</div>`)}
  if(dsn==='paint'){const s=land?h:w*.52;
   return root('paint',`<div class="ph">${ph}</div><div class="sd"><div class="hdw">${T('t-k',s*.17,C.k)}${T('t-n',s*.2,nm,`height:${s*.3}mm`)}<div class="ul"></div></div><div class="pc">${T('t-p',s*.5,pr)}<span class="t-a" data-nh="1" data-fit="${s*.08}">AED${unit?' · '+unit:''}</span><div class="ul2"></div></div></div>`)}
  if(dsn==='ribbon'){const d=m*.58,sx=land?w-d-w*.03:w-d-w*.04,sy=land?h*.07:h*.05,ry=land?h*.5:h*.55;
   return root('ribbon',`<div class="ph">${ph}</div><div class="ov"></div><div class="tgw">${T('t-k',m*.07,C.k)}</div><div class="rb" style="top:${ry}mm;width:${land?w*.64:w*.8}mm">${T('t-n',m*.17,nm,`height:${m*.3}mm`)}</div><div class="st" style="left:${sx}mm;top:${land?sy:h*.1}mm;width:${d}mm;height:${d}mm;clip-path:${ST}">${T('t-p',d*.36,pr)}${T('t-a',d*.08,'AED')}${UN(d*.06)}</div>`)}
  if(dsn==='split'){const s=land?h:w*.75;
-  return root('split',`<div class="pn"><div class="tgw">${T('t-k',s*.09,C.k)}</div>${T('t-n',s*.17,nm,`height:${s*.34}mm`)}<div class="pp">${T('t-p',s*.34,pr)}${T('t-a',s*.06,'AED','color:#111')}</div>${UN(s*.06)}</div><div class="ph">${ph}</div>`)}
+  return root('split',`<div class="pn"><div class="tgw">${T('t-k',s*(land?.065:.075),discount||C.k)}</div>${T('t-n',s*.3,nm)}<div class="pp">${T('t-p',land?s*.26:s*.19,pr)}${T('t-a',s*.06,'AED','color:#111')}</div>${UN(s*.06)}</div><div class="ph">${ph}</div><div class="gl"></div>`)}
  if(dsn==='burst'){const d=m*.5,cd=land?`left:${w*.04}mm;top:${h*.09}mm;width:${w*.55}mm;height:${h*.82}mm`:`left:${w*.07}mm;top:${h*.05}mm;width:${w*.86}mm;height:${h*.5}mm`,nmS=land?`left:${w*.6}mm;top:${h*.06}mm;width:${w*.38}mm;height:${h*.4}mm`:`left:${w*.05}mm;top:${h*.57}mm;width:${w*.9}mm;height:${h*.2}mm`,sS=land?`left:${w*.62}mm;top:${h*.5}mm`:`left:${w*.5-d/2}mm;top:${h*.74}mm`,dd=land?d:m*.44;
   return root('burst',`<div class="bg">${it.photo?`<img class="mp-img" src="${it.photo}">`:ph}</div><div class="cdw" style="${cd}">${ph}</div><div class="nmw" style="${nmS}">${T('t-k',m*.06,C.k,'color:#ffe600')}${T('t-n',m*.15,nm,`height:${(land?h*.3:h*.14)}mm`)}<div class="bar"></div></div><div class="st" style="${sS};width:${dd}mm;height:${dd}mm;clip-path:${ST}">${T('t-p',dd*.36,pr)}${T('t-a',dd*.08,'AED')}${UN(dd*.06)}</div>`)}
  if(dsn==='editorial'){const s=land?h:w*.8,bandTop=land?h*.61:h*.61,bandH=h-bandTop;
@@ -1320,14 +1359,14 @@ window.mktDesign=function(it,k,w,h,dsn){
  if(dsn==='luxe'){const s=land?h:w*.8;
   return root('luxe',`<div class="ph">${ph}</div><div class="frame"></div><div class="info">${T('t-k',s*.05,discount||C.k)}${T('t-n',s*.12,nm,`height:${s*.17}mm`)}<div class="rule"></div><div class="prbox">${T('t-p',s*.25,pr)}</div>${T('t-a',s*.045,'AED'+(unit?' · '+unit:''))}</div>`)}
  if(dsn==='clean'){const s=land?h:w*.8;
-  return root('clean',`<div class="cdw" style="${land?`left:${w*.03}mm;top:${h*.06}mm;width:${w*.55}mm;height:${h*.88}mm`:`left:${w*.05}mm;top:${h*.04}mm;width:${w*.9}mm;height:${h*.5}mm`}">${ph}</div><div class="rtw" style="${land?`left:${w*.6}mm;top:${h*.06}mm;width:${w*.37}mm;height:${h*.88}mm`:`left:${w*.05}mm;top:${h*.56}mm;width:${w*.9}mm;height:${h*.42}mm`}"><div class="tgw">${T('t-k',s*.07,discount||C.k)}</div>${T('t-n',s*(land?.16:.12),nm,`height:${s*.3}mm;flex:0 0 auto`)}<div class="ln"></div><div class="pl">${T('t-p',s*.3,pr)}${T('t-a',s*.055,'AED'+(unit?' · '+unit:''))}</div></div>`)}
+  return root('clean',`<div class="cdw" style="${land?`left:${w*.03}mm;top:${h*.06}mm;width:${w*.55}mm;height:${h*.88}mm`:`left:${w*.05}mm;top:${h*.035}mm;width:${w*.9}mm;height:${h*.44}mm`}">${ph}</div><div class="rtw" style="${land?`left:${w*.6}mm;top:${h*.06}mm;width:${w*.37}mm;height:${h*.88}mm`:`left:${w*.05}mm;top:${h*.495}mm;width:${w*.9}mm;height:${h*.48}mm`}"><div class="tgw">${T('t-k',s*.07,discount||C.k)}</div>${T('t-n',s*.3,nm)}<div class="ln"></div><div class="pl">${T('t-p',s*.235,pr)}${T('t-a',s*.055,'AED'+(unit?' · '+unit:''))}</div></div>`)}
  if(dsn==='neon'){const s=land?h:w*.8;
   return root('neon',`<div class="ph">${ph}</div><div class="sd">${T('t-k',s*.07,C.k)}${T('t-n',s*.17,nm,`height:${s*.34}mm`)}<div class="pb">${T('t-p',s*.3,pr)}${T('t-a',s*.055,'AED'+(unit?' · '+unit:''))}</div></div>`)}
  return pMkt(it,TPL[k],w,h)};
 const st=document.createElement('style');st.textContent=document.getElementById('mpCss').textContent;
 const dsw=document.getElementById('dsn');let dsDept=null,dsOther=null;
 /* All fresh-food departments share the same professional design collection */
-function fillDS(){const k=document.getElementById('tpl').value;if(k===dsDept)return;dsDept=k;const marketKeys=['clean','split','cleandark','cleantint','cleanbadge','splitrev','splitdiag','splitcircle'];const offerKeys=['of1','of2','of3','of4','of5','of6','of7','of8'];const keys=marketKeys;dsw.innerHTML=keys.map(v=>`<option value="${v}">${DS[v]}</option>`).join('');dsw.value=dsOther&&keys.includes(dsOther)?dsOther:'clean'}
+function fillDS(){const k=document.getElementById('tpl').value;if(k===dsDept)return;dsDept=k;const marketKeys=['clean','split','cleandark','cleantint','splitrev','splitdiag','splitcircle'];const offerKeys=['of1','of2','of3','of4','of5','of6','of7','of8'];const keys=marketKeys;dsw.innerHTML=keys.map(v=>`<option value="${v}">${DS[v]}</option>`).join('');dsw.value=dsOther&&keys.includes(dsOther)?dsOther:'clean'}
 dsw.onchange=()=>{dsOther=dsw.value;render()};
 const _r=render;render=function(){fillDS();document.getElementById('dsw').style.display=document.getElementById('tpl').value==='vs'?'none':'';_r()};
 fillDS();
