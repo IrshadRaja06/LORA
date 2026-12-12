@@ -994,26 +994,19 @@ function fit(r){
   let size=+e.dataset.fit,n=0;e.style.fontSize=size+'mm';
   while((e.scrollWidth>e.clientWidth+1||(!e.dataset.nh&&e.scrollHeight>e.clientHeight+1))&&n++<100&&size>1.5){size*=.95;e.style.fontSize=size+'mm'}
  });
- // Use one shared size across every selected product in this output batch,
- // including products that continue onto later A4/A5 pages.
+ // Product names: each name is sized on its OWN (not one shared size for the
+ // whole uploaded batch), so one long name can no longer shrink every other
+ // name. Names in the market designs (.t-n) start larger and only shrink until
+ // they fit their box, so they fill the available space.
  const names=[...r.querySelectorAll(nameSelector)].filter(e=>e.dataset.fit||e.matches('.bt'));
- names.forEach(e=>{const pa=e.parentElement;if(pa&&!pa.classList.contains('p')&&!e.style.height&&getComputedStyle(e).position!=='absolute'){const ph=pa.clientHeight;if(ph)e.style.maxHeight=(ph*.4)+'px'}});
- if(names.length){
-  let common=Infinity;
-  names.forEach(e=>{
-   const root=e.closest('.p');
-   const raw=Number(e.dataset.fit)||Number.parseFloat(getComputedStyle(e).fontSize)*25.4/96;
-   common=Math.min(common,raw);
-  });
-  if(Number.isFinite(common)){
-   const fits=()=>names.every(e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1);
-   // Slightly enlarge the shared item-name size; reduce only when required to fit.
-   common*=1;
-   names.forEach(e=>e.style.fontSize=common+'mm');
-   let tries=0;
-   while(!fits()&&tries++<120&&common>1.5){common*=.95;names.forEach(e=>e.style.fontSize=common+'mm')}
-  }
- }
+ names.forEach(e=>{const pa=e.parentElement;if(pa&&!pa.classList.contains('p')&&!e.style.height&&getComputedStyle(e).position!=='absolute'){const ph=pa.clientHeight;if(ph)e.style.maxHeight=(ph*.62)+'px'}});
+ const NAME_GROW=1.7;
+ names.forEach(e=>{
+  const raw=Number(e.dataset.fit)||Number.parseFloat(getComputedStyle(e).fontSize)*25.4/96;
+  let size=raw*(e.matches('.t-n')?NAME_GROW:1),n=0;e.style.fontSize=size+'mm';
+  const ok=()=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1;
+  while(!ok()&&n++<160&&size>1.5){size*=.97;e.style.fontSize=size+'mm'}
+ });
  // Fit prices, labels and other fitted text independently; names were already
  // sized together above and must not be resized one-by-one here.
  r.querySelectorAll('[data-fit]').forEach(e=>{
