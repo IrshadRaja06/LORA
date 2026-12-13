@@ -760,8 +760,8 @@ label.keep{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13p
 <div><label>Preview zoom</label><select id="zoom"><option value="fit" selected>Fit to screen</option><option value=".4">40%</option><option value=".55">55%</option><option value=".8">80%</option><option value="1">100%</option></select></div></div>
 <h3>Products</h3><label>Upload Excel / CSV (all sheets are read)</label><input type="file" id="xl" accept=".xlsx,.xls,.csv">
 <div class="g"><div><label>Product column</label><select id="nc"></select></div><div><label>Price column</label><select id="pc"></select></div><div><label>Unit column (optional)</label><select id="uc"></select></div><div><label>Image column (optional – link)</label><select id="ic"></select></div></div>
-<button class="a" id="load">Load from file</button><button class="a s" id="autoPh">🔍 Auto-find photos</button><button class="a s" id="bulkBtn">📁 Bulk photos</button><input type="file" id="bulkPh" accept="image/*" multiple hidden><button class="a s" id="add">+ Add item</button><button class="a s" id="selAll">Select all</button><button class="a s" id="selNone">Unselect all</button><button class="a s" id="clr">Clear all</button><label class="keep"><input type="checkbox" id="keepOld"> Keep current items when I load a new file (add to list)</label><span class="mu" id="xs"></span>
-<div id="items"></div><p class="mu" style="font-size:12px">Butchery / Fish / Veg boards look best with a product photo — use “Photo” on each row. Leave Unit blank to use the department default (/KG, /500GM).</p></div></div>
+<button class="a" id="load">Load from file</button><button class="a s" id="bulkBtn">📁 Bulk photos</button><input type="file" id="bulkPh" accept="image/*" multiple hidden><button class="a s" id="add">+ Add item</button><button class="a s" id="selAll">Select all</button><button class="a s" id="selNone">Unselect all</button><button class="a s" id="clr">Clear all</button><label class="keep"><input type="checkbox" id="keepOld"> Keep current items when I load a new file (add to list)</label><span class="mu" id="xs"></span>
+<div id="items"></div><p class="mu" style="font-size:12px">Butchery / Fish / Veg boards look best with a product photo — use “Photo” on each row, or “📁 Bulk photos” to add many at once (name each file like the product, e.g. Tomato.jpg or Red Onion.png). Leave Unit blank to use the department default (/KG, /500GM).</p></div></div>
 <div class="tool hidden" id="stOut" style="margin-top:16px"><button class="a" id="prt" style="margin-top:0">Print / Save PDF</button><button class="a s" id="jpg" style="margin-top:0">Download JPG (one per item)</button><button class="a s" id="pdf" style="margin-top:0">Download PDF</button><span class="mu" id="cnt"></span>
 <p class="mu" style="font-size:12px">Desktop print: 100% / Actual size, margins None, background graphics ON. On phones and tablets use Download PDF (exact paper size, colours kept).</p><div class="pv"><div id="sheets"></div></div></div></section>
 
@@ -1033,7 +1033,7 @@ $('#xl').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{src=await
 const h=src.heads,g=(re,d)=>{const i=guess(h,re);return h[i>=0?i:d]};$('#nc').innerHTML=opts(h,g(/product|item|desc|name/i,0));$('#pc').innerHTML=opts(h,g(/price|rate|sell|amount|aed/i,1));const ui=guess(h,/unit|uom|per\b/i);$('#uc').innerHTML=opts(h,ui>=0?h[ui]:'',1);const ii=guess(h,/image|photo|picture|img|url|link/i);$('#ic').innerHTML=opts(h,ii>=0?h[ii]:'',1);$('#xs').textContent=src.rows.length+' rows found — press “Load from file”'};
 $('#load').onclick=()=>{const n=$('#nc').value,p=$('#pc').value,u=$('#uc').value;if(!n||!p||n===p)return alert('Choose different product and price columns');
 const ic=$('#ic').value;const add=src.rows.map(r=>({name:String(r[n]??'').trim(),price:num(r[p])===null?'':num(r[p]),u:u?String(r[u]??'').trim():'',photo:(v=>/^(https?:|data:)/i.test(v)?v:'')(ic?String(r[ic]??'').trim():''),on:true,photoFit:'contain',photoZoom:100,photoX:50,photoY:50})).filter(x=>x.name&&x.price!=='');const keep=$('#keepOld').checked;items=keep?items.concat(add):add;$('#xs').textContent=add.length+(keep?' items added to the existing list':' items loaded (previous list replaced)');list();fixRemote()};
-/* ---- LORA photo tools: Excel image links, auto-find by name, bulk upload ---- */
+/* ---- LORA photo tools: Excel image links, bulk upload ---- */
 const blobData=b=>new Promise(ok=>{const r=new FileReader;r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)});
 const redraw=()=>{list();try{render()}catch(e){}};
 async function toData(u){
@@ -1044,40 +1044,41 @@ async function toData(u){
  }return '';
 }
 const cleanName=n=>String(n).replace(/\b\d+(\.\d+)?\s*(x\s*\d+)?\s*(kg|g|gm|gms|ml|l|ltr|pcs|pc|pack|oz|cl)\b/gi,' ').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
-async function findPhoto(name){
- const q=cleanName(name);if(!q)return '';
- try{ /* packaged products: Open Food Facts */
-  const j=await(await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=6&fields=product_name,image_front_url')).json();
-  const w=q.toLowerCase().split(' ').filter(x=>x.length>2);
-  const best=(j.products||[]).filter(p=>p.image_front_url).map(p=>({p,s:w.filter(x=>(p.product_name||'').toLowerCase().includes(x)).length})).sort((a,b)=>b.s-a.s)[0];
-  if(best&&best.s>=Math.max(1,Math.ceil(w.length/2))){const d=await toData(best.p.image_front_url);if(d)return d}
- }catch(e){}
- try{ /* fresh / generic items: Wikipedia main image */
-  const j=await(await fetch('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=3&prop=pageimages&piprop=thumbnail&pithumbsize=700&format=json&origin=*')).json();
-  const pg=Object.values((j.query||{}).pages||{}).sort((a,b)=>a.index-b.index).find(p=>p.thumbnail);
-  if(pg){const d=await toData(pg.thumbnail.source);if(d)return d}
- }catch(e){}
- return '';
-}
 async function fixRemote(){
  const t=items.filter(i=>/^https?:/i.test(i.photo||''));if(!t.length)return;let k=0,ok=0;
  for(const it of t){const d=await toData(it.photo);it.photo=d;if(d)ok++;$('#xs').textContent='Downloading photos from Excel links… '+(++k)+'/'+t.length}
  $('#xs').textContent=ok+' of '+t.length+' Excel photo links loaded'+(ok<t.length?' (some links could not be opened)':'');redraw();
 }
-$('#autoPh').onclick=async()=>{
- const todo=items.filter(i=>i.name&&!i.photo);if(!todo.length)return alert('Every item already has a photo (or the list is empty).');
- let done=0,hit=0,total=todo.length;const st=$('#xs');
- const run=async()=>{while(todo.length){const it=todo.shift();const d=await findPhoto(it.name);if(d){it.photo=d;hit++}st.textContent='Finding photos… '+(++done)+'/'+total+' ('+hit+' found)'}};
- await Promise.all([run(),run(),run()]);
- st.textContent='Done: '+hit+' of '+total+' photos found. Please check them and replace any wrong ones with the Photo button.';redraw();
-};
+$('#bulkBtn').onclick=()=>$('#bulkPh').click();
+/* ---- Bulk photos: read each file name, work out which product it is, attach the photo to that item ---- */
+const PH_SKIP=new Set('img image images photo photos pic pics picture pictures copy final new fresh imported local whatsapp screenshot jpg jpeg png webp heic pack packet box pcs pc'.split(' '));
+const phStem=w=>w.length>3&&/ies$/.test(w)?w.slice(0,-3)+'y':w.length>3&&/(oes|ches|shes|xes)$/.test(w)?w.slice(0,-2):w.length>3&&/s$/.test(w)&&!/ss$/.test(w)?w.slice(0,-1):w;
+const phTokens=s=>cleanName(String(s||'').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[_\-.()]+/g,' ').replace(/\d{5,}/g,' ')).toLowerCase().split(' ').filter(w=>w&&!/^\d+$/.test(w)&&!PH_SKIP.has(w)).map(phStem);
+function phLev(a,b){let p=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+const phSame=(a,b)=>{const m=Math.min(a.length,b.length);return a===b||(m>=4&&Math.abs(a.length-b.length)<=2&&(a.startsWith(b)||b.startsWith(a)))||(m>=5&&phLev(a,b)<=1)};
+/* score 0 = not the same product; otherwise 0.5..1 (1 = exact). Needs every word of the file name to be in the product name, or every word of the product name to be in the file name. */
+function phScore(F,I){if(F.length>0&&I.length>0&&F.join('')===I.join(''))return 1;const used=new Set();let hit=0;for(const f of F){const j=I.findIndex((x,k)=>!used.has(k)&&phSame(f,x));if(j>=0){used.add(j);hit++}}const d=2*hit/(F.length+I.length);return hit&&(hit===F.length||hit===I.length)&&d>=.5?d:0}
 $('#bulkBtn').onclick=()=>$('#bulkPh').click();
 $('#bulkPh').onchange=async e=>{
- const fs=[...e.target.files];let n=0;const key=s=>cleanName(s.replace(/\.[^.]+$/,'')).toLowerCase();
- for(const f of fs){const k=key(f.name),w=k.split(' ').filter(x=>x.length>1);let best=null,bs=0;
-  items.forEach(it=>{const nm=cleanName(it.name).toLowerCase();const sc=nm===k?100:w.filter(x=>nm.includes(x)).length/Math.max(w.length,1);if(sc>bs){bs=sc;best=it}});
-  if(best&&bs>=.6){best.photo=await blobData(f);n++}}
- $('#xs').textContent=n+' of '+fs.length+' photos matched to products by file name';e.target.value='';redraw();
+ const fs=[...e.target.files];e.target.value='';const st=$('#xs');if(!fs.length)return;
+ if(!items.length)return alert('Load or add the products first, then add the photos. Each photo is matched to its product by the file name.');
+ const toks=items.map(it=>phTokens(it.name)),claim=new Map(),unmatched=[],ambiguous=[],matched=[];
+ fs.forEach(f=>{
+  const F=phTokens(f.name.replace(/\.[^.]+$/,''));let top=0,cand=[];
+  if(F.length)items.forEach((it,i)=>{const sc=toks[i].length?phScore(F,toks[i]):0;if(!sc)return;if(sc>top+1e-9){top=sc;cand=[i]}else if(Math.abs(sc-top)<=1e-9)cand.push(i)});
+  if(!cand.length){unmatched.push(f.name);return}
+  const sig=i=>toks[i].slice().sort().join(' ');
+  if(cand.some(i=>sig(i)!==sig(cand[0]))){ambiguous.push(f.name+' ('+cand.slice(0,3).map(i=>items[i].name).join(' / ')+')');return}
+  matched.push(f);cand.forEach(i=>{const c=claim.get(i);if(!c||c.sc<top)claim.set(i,{f,sc:top})});
+ });
+ const used=new Set([...claim.values()].map(c=>c.f));
+ for(const [i,c] of claim)items[i].photo=await blobData(c.f);
+ const notUsed=matched.filter(f=>!used.has(f)).map(f=>f.name),short=a=>a.slice(0,6).join(', ')+(a.length>6?' +'+(a.length-6)+' more':'');
+ let msg=used.size+' of '+fs.length+' photos matched to their products by file name ('+claim.size+' items updated).';
+ if(unmatched.length)msg+=' No matching product for: '+short(unmatched)+'.';
+ if(ambiguous.length)msg+=' Fits more than one product, rename the file to be clearer: '+short(ambiguous)+'.';
+ if(notUsed.length)msg+=' Not used (another photo fits that product better): '+short(notUsed)+'.';
+ st.textContent=msg;redraw();
 };
 const isMobile=()=>/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)||innerWidth<=700;
 function doPrint(){if(!chosen().length)return alert('Add products first');if(isMobile())return makePDF();const[w,h,n]=SZ[$('#size').value],r=$('#pr'),st=document.createElement('style');r.innerHTML=build();st.textContent=`@page{size:${n>1?210:w}mm ${n>1?297:h}mm;margin:0}html,body{width:auto!important;margin:0!important;padding:0!important}`;document.head.appendChild(st);document.body.classList.add('psprint');fit(r);(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fit(r);setTimeout(()=>{print();document.body.classList.remove('psprint');r.innerHTML='';st.remove()},200)})}
