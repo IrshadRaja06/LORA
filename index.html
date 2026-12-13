@@ -759,8 +759,8 @@ label.keep{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13p
 <div><label>Offer tagline (optional, shown on Offer designs)</label><input id="xtra" placeholder="e.g. FRESH &amp; QUALITY"></div>
 <div><label>Preview zoom</label><select id="zoom"><option value="fit" selected>Fit to screen</option><option value=".4">40%</option><option value=".55">55%</option><option value=".8">80%</option><option value="1">100%</option></select></div></div>
 <h3>Products</h3><label>Upload Excel / CSV (all sheets are read)</label><input type="file" id="xl" accept=".xlsx,.xls,.csv">
-<div class="g"><div><label>Product column</label><select id="nc"></select></div><div><label>Price column</label><select id="pc"></select></div><div><label>Unit column (optional)</label><select id="uc"></select></div></div>
-<button class="a" id="load">Load from file</button><button class="a s" id="add">+ Add item</button><button class="a s" id="selAll">Select all</button><button class="a s" id="selNone">Unselect all</button><button class="a s" id="clr">Clear all</button><label class="keep"><input type="checkbox" id="keepOld"> Keep current items when I load a new file (add to list)</label><span class="mu" id="xs"></span>
+<div class="g"><div><label>Product column</label><select id="nc"></select></div><div><label>Price column</label><select id="pc"></select></div><div><label>Unit column (optional)</label><select id="uc"></select></div><div><label>Image column (optional – link)</label><select id="ic"></select></div></div>
+<button class="a" id="load">Load from file</button><button class="a s" id="autoPh">🔍 Auto-find photos</button><button class="a s" id="bulkBtn">📁 Bulk photos</button><input type="file" id="bulkPh" accept="image/*" multiple hidden><button class="a s" id="add">+ Add item</button><button class="a s" id="selAll">Select all</button><button class="a s" id="selNone">Unselect all</button><button class="a s" id="clr">Clear all</button><label class="keep"><input type="checkbox" id="keepOld"> Keep current items when I load a new file (add to list)</label><span class="mu" id="xs"></span>
 <div id="items"></div><p class="mu" style="font-size:12px">Butchery / Fish / Veg boards look best with a product photo — use “Photo” on each row. Leave Unit blank to use the department default (/KG, /500GM).</p></div></div>
 <div class="tool hidden" id="stOut" style="margin-top:16px"><button class="a" id="prt" style="margin-top:0">Print / Save PDF</button><button class="a s" id="jpg" style="margin-top:0">Download JPG (one per item)</button><button class="a s" id="pdf" style="margin-top:0">Download PDF</button><span class="mu" id="cnt"></span>
 <p class="mu" style="font-size:12px">Desktop print: 100% / Actual size, margins None, background graphics ON. On phones and tablets use Download PDF (exact paper size, colours kept).</p><div class="pv"><div id="sheets"></div></div></div></section>
@@ -1030,9 +1030,55 @@ $('#clr').onclick=()=>{if(items.length&&!confirm('Remove all '+items.length+' it
 $('#tpl').onchange=tplChange;$('#size').onchange=render;$('#zoom').onchange=render;$('#head').oninput=later;$('#xtra').oninput=later;try{const sv=localStorage.getItem('lora-store-name');if(sv)$('#store').value=sv}catch(e){}$('#store').oninput=()=>{try{localStorage.setItem('lora-store-name',$('#store').value)}catch(e){}later()};{let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;later()}})}
 try{const sb=localStorage.getItem('lora-badge-text');if(sb!==null)$('#badge').value=sb}catch(e){}$('#badge').oninput=()=>{try{localStorage.setItem('lora-badge-text',$('#badge').value)}catch(e){}later()};
 $('#xl').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{src=await readRows(f)}catch(x){return alert('Could not read this file')}
-const h=src.heads,g=(re,d)=>{const i=guess(h,re);return h[i>=0?i:d]};$('#nc').innerHTML=opts(h,g(/product|item|desc|name/i,0));$('#pc').innerHTML=opts(h,g(/price|rate|sell|amount|aed/i,1));const ui=guess(h,/unit|uom|per\b/i);$('#uc').innerHTML=opts(h,ui>=0?h[ui]:'',1);$('#xs').textContent=src.rows.length+' rows found — press “Load from file”'};
+const h=src.heads,g=(re,d)=>{const i=guess(h,re);return h[i>=0?i:d]};$('#nc').innerHTML=opts(h,g(/product|item|desc|name/i,0));$('#pc').innerHTML=opts(h,g(/price|rate|sell|amount|aed/i,1));const ui=guess(h,/unit|uom|per\b/i);$('#uc').innerHTML=opts(h,ui>=0?h[ui]:'',1);const ii=guess(h,/image|photo|picture|img|url|link/i);$('#ic').innerHTML=opts(h,ii>=0?h[ii]:'',1);$('#xs').textContent=src.rows.length+' rows found — press “Load from file”'};
 $('#load').onclick=()=>{const n=$('#nc').value,p=$('#pc').value,u=$('#uc').value;if(!n||!p||n===p)return alert('Choose different product and price columns');
-const add=src.rows.map(r=>({name:String(r[n]??'').trim(),price:num(r[p])===null?'':num(r[p]),u:u?String(r[u]??'').trim():'',photo:'',on:true,photoFit:'contain',photoZoom:100,photoX:50,photoY:50})).filter(x=>x.name&&x.price!=='');const keep=$('#keepOld').checked;items=keep?items.concat(add):add;$('#xs').textContent=add.length+(keep?' items added to the existing list':' items loaded (previous list replaced)');list()};
+const ic=$('#ic').value;const add=src.rows.map(r=>({name:String(r[n]??'').trim(),price:num(r[p])===null?'':num(r[p]),u:u?String(r[u]??'').trim():'',photo:(v=>/^(https?:|data:)/i.test(v)?v:'')(ic?String(r[ic]??'').trim():''),on:true,photoFit:'contain',photoZoom:100,photoX:50,photoY:50})).filter(x=>x.name&&x.price!=='');const keep=$('#keepOld').checked;items=keep?items.concat(add):add;$('#xs').textContent=add.length+(keep?' items added to the existing list':' items loaded (previous list replaced)');list();fixRemote()};
+/* ---- LORA photo tools: Excel image links, auto-find by name, bulk upload ---- */
+const blobData=b=>new Promise(ok=>{const r=new FileReader;r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)});
+const redraw=()=>{list();try{render()}catch(e){}};
+async function toData(u){
+ if(!u||u.startsWith('data:'))return u||'';
+ if(!/^https?:/i.test(u))return '';
+ for(const t of [u,'https://images.weserv.nl/?url='+encodeURIComponent(u.replace(/^https?:\/\//,''))+'&w=700&output=jpg']){
+  try{const r=await fetch(t);if(!r.ok)continue;const b=await r.blob();if(b.type.startsWith('image/'))return await blobData(b)}catch(e){}
+ }return '';
+}
+const cleanName=n=>String(n).replace(/\b\d+(\.\d+)?\s*(x\s*\d+)?\s*(kg|g|gm|gms|ml|l|ltr|pcs|pc|pack|oz|cl)\b/gi,' ').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+async function findPhoto(name){
+ const q=cleanName(name);if(!q)return '';
+ try{ /* packaged products: Open Food Facts */
+  const j=await(await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=6&fields=product_name,image_front_url')).json();
+  const w=q.toLowerCase().split(' ').filter(x=>x.length>2);
+  const best=(j.products||[]).filter(p=>p.image_front_url).map(p=>({p,s:w.filter(x=>(p.product_name||'').toLowerCase().includes(x)).length})).sort((a,b)=>b.s-a.s)[0];
+  if(best&&best.s>=Math.max(1,Math.ceil(w.length/2))){const d=await toData(best.p.image_front_url);if(d)return d}
+ }catch(e){}
+ try{ /* fresh / generic items: Wikipedia main image */
+  const j=await(await fetch('https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=3&prop=pageimages&piprop=thumbnail&pithumbsize=700&format=json&origin=*')).json();
+  const pg=Object.values((j.query||{}).pages||{}).sort((a,b)=>a.index-b.index).find(p=>p.thumbnail);
+  if(pg){const d=await toData(pg.thumbnail.source);if(d)return d}
+ }catch(e){}
+ return '';
+}
+async function fixRemote(){
+ const t=items.filter(i=>/^https?:/i.test(i.photo||''));if(!t.length)return;let k=0,ok=0;
+ for(const it of t){const d=await toData(it.photo);it.photo=d;if(d)ok++;$('#xs').textContent='Downloading photos from Excel links… '+(++k)+'/'+t.length}
+ $('#xs').textContent=ok+' of '+t.length+' Excel photo links loaded'+(ok<t.length?' (some links could not be opened)':'');redraw();
+}
+$('#autoPh').onclick=async()=>{
+ const todo=items.filter(i=>i.name&&!i.photo);if(!todo.length)return alert('Every item already has a photo (or the list is empty).');
+ let done=0,hit=0,total=todo.length;const st=$('#xs');
+ const run=async()=>{while(todo.length){const it=todo.shift();const d=await findPhoto(it.name);if(d){it.photo=d;hit++}st.textContent='Finding photos… '+(++done)+'/'+total+' ('+hit+' found)'}};
+ await Promise.all([run(),run(),run()]);
+ st.textContent='Done: '+hit+' of '+total+' photos found. Please check them and replace any wrong ones with the Photo button.';redraw();
+};
+$('#bulkBtn').onclick=()=>$('#bulkPh').click();
+$('#bulkPh').onchange=async e=>{
+ const fs=[...e.target.files];let n=0;const key=s=>cleanName(s.replace(/\.[^.]+$/,'')).toLowerCase();
+ for(const f of fs){const k=key(f.name),w=k.split(' ').filter(x=>x.length>1);let best=null,bs=0;
+  items.forEach(it=>{const nm=cleanName(it.name).toLowerCase();const sc=nm===k?100:w.filter(x=>nm.includes(x)).length/Math.max(w.length,1);if(sc>bs){bs=sc;best=it}});
+  if(best&&bs>=.6){best.photo=await blobData(f);n++}}
+ $('#xs').textContent=n+' of '+fs.length+' photos matched to products by file name';e.target.value='';redraw();
+};
 const isMobile=()=>/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)||innerWidth<=700;
 function doPrint(){if(!chosen().length)return alert('Add products first');if(isMobile())return makePDF();const[w,h,n]=SZ[$('#size').value],r=$('#pr'),st=document.createElement('style');r.innerHTML=build();st.textContent=`@page{size:${n>1?210:w}mm ${n>1?297:h}mm;margin:0}html,body{width:auto!important;margin:0!important;padding:0!important}`;document.head.appendChild(st);document.body.classList.add('psprint');fit(r);(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fit(r);setTimeout(()=>{print();document.body.classList.remove('psprint');r.innerHTML='';st.remove()},200)})}
 $('#prt').onclick=doPrint;
