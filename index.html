@@ -759,9 +759,9 @@ label.keep{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13p
 <div><label>Offer tagline (optional, shown on Offer designs)</label><input id="xtra" placeholder="e.g. FRESH &amp; QUALITY"></div>
 <div><label>Preview zoom</label><select id="zoom"><option value="fit" selected>Fit to screen</option><option value=".4">40%</option><option value=".55">55%</option><option value=".8">80%</option><option value="1">100%</option></select></div></div>
 <h3>Products</h3><label>Upload Excel / CSV (all sheets are read)</label><input type="file" id="xl" accept=".xlsx,.xls,.csv">
-<div class="g"><div><label>Product column</label><select id="nc"></select></div><div><label>Price column</label><select id="pc"></select></div><div><label>Unit column (optional)</label><select id="uc"></select></div><div><label>Image column (optional – link)</label><select id="ic"></select></div></div>
-<button class="a" id="load">Load from file</button><button class="a s" id="bulkBtn">📁 Bulk photos</button><input type="file" id="bulkPh" accept="image/*" multiple hidden><button class="a s" id="add">+ Add item</button><button class="a s" id="selAll">Select all</button><button class="a s" id="selNone">Unselect all</button><button class="a s" id="clr">Clear all</button><label class="keep"><input type="checkbox" id="keepOld"> Keep current items when I load a new file (add to list)</label><span class="mu" id="xs"></span>
-<div id="items"></div><p class="mu" style="font-size:12px">Butchery / Fish / Veg boards look best with a product photo — use “Photo” on each row, or “📁 Bulk photos” to add many at once (name each file like the product, e.g. Tomato.jpg or Red Onion.png). Leave Unit blank to use the department default (/KG, /500GM).</p></div></div>
+<div class="g"><div><label>Product column</label><select id="nc"></select></div><div><label>Price column</label><select id="pc"></select></div><div><label>Unit column (optional)</label><select id="uc"></select></div></div>
+<button class="a" id="load">Load from file</button><button class="a s" id="add">+ Add item</button><button class="a s" id="selAll">Select all</button><button class="a s" id="selNone">Unselect all</button><button class="a s" id="clr">Clear all</button><label class="keep"><input type="checkbox" id="keepOld"> Keep current items when I load a new file (add to list)</label><span class="mu" id="xs"></span>
+<div id="items"></div><p class="mu" style="font-size:12px">Butchery / Fish / Veg boards look best with a product photo — use “Photo” on each row. Leave Unit blank to use the department default (/KG, /500GM).</p></div></div>
 <div class="tool hidden" id="stOut" style="margin-top:16px"><button class="a" id="prt" style="margin-top:0">Print / Save PDF</button><button class="a s" id="jpg" style="margin-top:0">Download JPG (one per item)</button><button class="a s" id="pdf" style="margin-top:0">Download PDF</button><span class="mu" id="cnt"></span>
 <p class="mu" style="font-size:12px">Desktop print: 100% / Actual size, margins None, background graphics ON. On phones and tablets use Download PDF (exact paper size, colours kept).</p><div class="pv"><div id="sheets"></div></div></div></section>
 
@@ -1030,56 +1030,9 @@ $('#clr').onclick=()=>{if(items.length&&!confirm('Remove all '+items.length+' it
 $('#tpl').onchange=tplChange;$('#size').onchange=render;$('#zoom').onchange=render;$('#head').oninput=later;$('#xtra').oninput=later;try{const sv=localStorage.getItem('lora-store-name');if(sv)$('#store').value=sv}catch(e){}$('#store').oninput=()=>{try{localStorage.setItem('lora-store-name',$('#store').value)}catch(e){}later()};{let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;later()}})}
 try{const sb=localStorage.getItem('lora-badge-text');if(sb!==null)$('#badge').value=sb}catch(e){}$('#badge').oninput=()=>{try{localStorage.setItem('lora-badge-text',$('#badge').value)}catch(e){}later()};
 $('#xl').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{src=await readRows(f)}catch(x){return alert('Could not read this file')}
-const h=src.heads,g=(re,d)=>{const i=guess(h,re);return h[i>=0?i:d]};$('#nc').innerHTML=opts(h,g(/product|item|desc|name/i,0));$('#pc').innerHTML=opts(h,g(/price|rate|sell|amount|aed/i,1));const ui=guess(h,/unit|uom|per\b/i);$('#uc').innerHTML=opts(h,ui>=0?h[ui]:'',1);const ii=guess(h,/image|photo|picture|img|url|link/i);$('#ic').innerHTML=opts(h,ii>=0?h[ii]:'',1);$('#xs').textContent=src.rows.length+' rows found — press “Load from file”'};
+const h=src.heads,g=(re,d)=>{const i=guess(h,re);return h[i>=0?i:d]};$('#nc').innerHTML=opts(h,g(/product|item|desc|name/i,0));$('#pc').innerHTML=opts(h,g(/price|rate|sell|amount|aed/i,1));const ui=guess(h,/unit|uom|per\b/i);$('#uc').innerHTML=opts(h,ui>=0?h[ui]:'',1);$('#xs').textContent=src.rows.length+' rows found — press “Load from file”'};
 $('#load').onclick=()=>{const n=$('#nc').value,p=$('#pc').value,u=$('#uc').value;if(!n||!p||n===p)return alert('Choose different product and price columns');
-const ic=$('#ic').value;const add=src.rows.map(r=>({name:String(r[n]??'').trim(),price:num(r[p])===null?'':num(r[p]),u:u?String(r[u]??'').trim():'',photo:(v=>/^(https?:|data:)/i.test(v)?v:'')(ic?String(r[ic]??'').trim():''),on:true,photoFit:'contain',photoZoom:100,photoX:50,photoY:50})).filter(x=>x.name&&x.price!=='');const keep=$('#keepOld').checked;items=keep?items.concat(add):add;$('#xs').textContent=add.length+(keep?' items added to the existing list':' items loaded (previous list replaced)');list();fixRemote()};
-/* ---- LORA photo tools: Excel image links, bulk upload ---- */
-const blobData=b=>new Promise(ok=>{const r=new FileReader;r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)});
-const redraw=()=>{list();try{render()}catch(e){}};
-async function toData(u){
- if(!u||u.startsWith('data:'))return u||'';
- if(!/^https?:/i.test(u))return '';
- for(const t of [u,'https://images.weserv.nl/?url='+encodeURIComponent(u.replace(/^https?:\/\//,''))+'&w=700&output=jpg']){
-  try{const r=await fetch(t);if(!r.ok)continue;const b=await r.blob();if(b.type.startsWith('image/'))return await blobData(b)}catch(e){}
- }return '';
-}
-const cleanName=n=>String(n).replace(/\b\d+(\.\d+)?\s*(x\s*\d+)?\s*(kg|g|gm|gms|ml|l|ltr|pcs|pc|pack|oz|cl)\b/gi,' ').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
-async function fixRemote(){
- const t=items.filter(i=>/^https?:/i.test(i.photo||''));if(!t.length)return;let k=0,ok=0;
- for(const it of t){const d=await toData(it.photo);it.photo=d;if(d)ok++;$('#xs').textContent='Downloading photos from Excel links… '+(++k)+'/'+t.length}
- $('#xs').textContent=ok+' of '+t.length+' Excel photo links loaded'+(ok<t.length?' (some links could not be opened)':'');redraw();
-}
-$('#bulkBtn').onclick=()=>$('#bulkPh').click();
-/* ---- Bulk photos: read each file name, work out which product it is, attach the photo to that item ---- */
-const PH_SKIP=new Set('img image images photo photos pic pics picture pictures copy final new fresh imported local whatsapp screenshot jpg jpeg png webp heic pack packet box pcs pc'.split(' '));
-const phStem=w=>w.length>3&&/ies$/.test(w)?w.slice(0,-3)+'y':w.length>3&&/(oes|ches|shes|xes)$/.test(w)?w.slice(0,-2):w.length>3&&/s$/.test(w)&&!/ss$/.test(w)?w.slice(0,-1):w;
-const phTokens=s=>cleanName(String(s||'').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[_\-.()]+/g,' ').replace(/\d{5,}/g,' ')).toLowerCase().split(' ').filter(w=>w&&!/^\d+$/.test(w)&&!PH_SKIP.has(w)).map(phStem);
-function phLev(a,b){let p=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
-const phSame=(a,b)=>{const m=Math.min(a.length,b.length);return a===b||(m>=4&&Math.abs(a.length-b.length)<=2&&(a.startsWith(b)||b.startsWith(a)))||(m>=5&&phLev(a,b)<=1)};
-/* score 0 = not the same product; otherwise 0.5..1 (1 = exact). Needs every word of the file name to be in the product name, or every word of the product name to be in the file name. */
-function phScore(F,I){if(F.length>0&&I.length>0&&F.join('')===I.join(''))return 1;const used=new Set();let hit=0;for(const f of F){const j=I.findIndex((x,k)=>!used.has(k)&&phSame(f,x));if(j>=0){used.add(j);hit++}}const d=2*hit/(F.length+I.length);return hit&&(hit===F.length||hit===I.length)&&d>=.5?d:0}
-$('#bulkBtn').onclick=()=>$('#bulkPh').click();
-$('#bulkPh').onchange=async e=>{
- const fs=[...e.target.files];e.target.value='';const st=$('#xs');if(!fs.length)return;
- if(!items.length)return alert('Load or add the products first, then add the photos. Each photo is matched to its product by the file name.');
- const toks=items.map(it=>phTokens(it.name)),claim=new Map(),unmatched=[],ambiguous=[],matched=[];
- fs.forEach(f=>{
-  const F=phTokens(f.name.replace(/\.[^.]+$/,''));let top=0,cand=[];
-  if(F.length)items.forEach((it,i)=>{const sc=toks[i].length?phScore(F,toks[i]):0;if(!sc)return;if(sc>top+1e-9){top=sc;cand=[i]}else if(Math.abs(sc-top)<=1e-9)cand.push(i)});
-  if(!cand.length){unmatched.push(f.name);return}
-  const sig=i=>toks[i].slice().sort().join(' ');
-  if(cand.some(i=>sig(i)!==sig(cand[0]))){ambiguous.push(f.name+' ('+cand.slice(0,3).map(i=>items[i].name).join(' / ')+')');return}
-  matched.push(f);cand.forEach(i=>{const c=claim.get(i);if(!c||c.sc<top)claim.set(i,{f,sc:top})});
- });
- const used=new Set([...claim.values()].map(c=>c.f));
- for(const [i,c] of claim)items[i].photo=await blobData(c.f);
- const notUsed=matched.filter(f=>!used.has(f)).map(f=>f.name),short=a=>a.slice(0,6).join(', ')+(a.length>6?' +'+(a.length-6)+' more':'');
- let msg=used.size+' of '+fs.length+' photos matched to their products by file name ('+claim.size+' items updated).';
- if(unmatched.length)msg+=' No matching product for: '+short(unmatched)+'.';
- if(ambiguous.length)msg+=' Fits more than one product, rename the file to be clearer: '+short(ambiguous)+'.';
- if(notUsed.length)msg+=' Not used (another photo fits that product better): '+short(notUsed)+'.';
- st.textContent=msg;redraw();
-};
+const add=src.rows.map(r=>({name:String(r[n]??'').trim(),price:num(r[p])===null?'':num(r[p]),u:u?String(r[u]??'').trim():'',photo:'',on:true,photoFit:'contain',photoZoom:100,photoX:50,photoY:50})).filter(x=>x.name&&x.price!=='');const keep=$('#keepOld').checked;items=keep?items.concat(add):add;$('#xs').textContent=add.length+(keep?' items added to the existing list':' items loaded (previous list replaced)');list()};
 const isMobile=()=>/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)||innerWidth<=700;
 function doPrint(){if(!chosen().length)return alert('Add products first');if(isMobile())return makePDF();const[w,h,n]=SZ[$('#size').value],r=$('#pr'),st=document.createElement('style');r.innerHTML=build();st.textContent=`@page{size:${n>1?210:w}mm ${n>1?297:h}mm;margin:0}html,body{width:auto!important;margin:0!important;padding:0!important}`;document.head.appendChild(st);document.body.classList.add('psprint');fit(r);(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fit(r);setTimeout(()=>{print();document.body.classList.remove('psprint');r.innerHTML='';st.remove()},200)})}
 $('#prt').onclick=doPrint;
@@ -1492,3 +1445,28 @@ $("bsReset").onclick=()=>{$("bsPay").value="";$("bsItems").value="";$("bsRes").c
 })();
 </script>
 </body></html>
+
+<style id="lora-nextgen-theme">
+:root{--bg:#070b18;--panel:#101a30;--panel2:#14213b;--line:rgba(125,190,255,.18);--text:#edf5ff;--muted:#91a6c5;--accent:#35d7ff;--accent2:#9b72ff;--glow:rgba(53,215,255,.24);color-scheme:dark}
+html,body{background:radial-gradient(ellipse at 12% 0%,#17294b 0%,#0a1022 42%,#050812 100%)!important;color:var(--text)!important;font-family:Inter,"Segoe UI",system-ui,sans-serif!important}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(circle at 85% 18%,rgba(128,82,255,.12),transparent 27%),radial-gradient(circle at 12% 85%,rgba(0,208,255,.09),transparent 30%)}
+header{background:rgba(7,13,29,.88)!important;border:1px solid var(--line)!important;border-radius:22px!important;margin:14px 16px 18px!important;padding:14px 20px!important;box-shadow:0 12px 42px rgba(0,0,0,.35),0 0 28px rgba(53,215,255,.07)!important;backdrop-filter:blur(18px)!important}
+header h1{font-size:clamp(25px,3vw,36px)!important;font-weight:900!important;letter-spacing:.16em!important;background:linear-gradient(100deg,#fff 5%,#53e4ff 48%,#b08aff 90%);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important}
+header small{color:#9eb4d5!important;letter-spacing:.08em}
+.brand{gap:16px!important}.logo{width:62px!important;height:62px!important;min-width:62px!important;position:relative!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:radial-gradient(circle at 35% 25%,#294a78,#0a1428 68%)!important;border:1px solid rgba(96,218,255,.65)!important;box-shadow:0 0 18px rgba(53,215,255,.38),inset 0 0 16px rgba(90,139,255,.2)!important;overflow:visible!important}
+.logo img{display:none!important}.logo:before{content:"L";font-size:37px;font-weight:950;font-family:Inter,"Segoe UI",sans-serif;color:#e9fbff;line-height:1;text-shadow:0 0 10px #35d7ff,0 0 22px #35d7ff;z-index:2;animation:loraLetterPulse 2.8s ease-in-out infinite}
+.logo:after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid transparent;border-top-color:#39e2ff;border-right-color:#a47bff;box-shadow:0 0 13px rgba(53,215,255,.45);animation:loraOrbit 3.2s linear infinite}
+.logo{animation:loraCoreFloat 4s ease-in-out infinite}
+#loraBack,.theme-btn{border:1px solid rgba(100,206,255,.3)!important;background:linear-gradient(135deg,#172b4a,#101a30)!important;color:#dff8ff!important;border-radius:12px!important;box-shadow:0 0 15px rgba(53,215,255,.1)!important}
+.layout{gap:18px!important}aside,.panel,.card,.tool-card,.section,.modal-content{background:rgba(13,23,43,.88)!important;border:1px solid var(--line)!important;border-radius:18px!important;box-shadow:0 12px 32px rgba(0,0,0,.2)!important;backdrop-filter:blur(12px)}
+aside{padding:12px!important}aside button,nav button{border-radius:11px!important;border:1px solid transparent!important;transition:all .22s ease!important;color:#b8c9e3!important}aside button:hover,nav button:hover{background:rgba(53,215,255,.1)!important;border-color:rgba(53,215,255,.25)!important;color:#fff!important;transform:translateX(2px)}aside button.active,nav button.active{background:linear-gradient(105deg,rgba(53,215,255,.2),rgba(155,114,255,.15))!important;border:1px solid rgba(53,215,255,.38)!important;color:#fff!important;box-shadow:inset 3px 0 #35d7ff,0 0 18px rgba(53,215,255,.08)!important}
+button{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}button:hover{filter:brightness(1.12)}button:active{transform:scale(.98)}
+input,select,textarea{background:#0a1428!important;color:#edf5ff!important;border:1px solid rgba(135,178,230,.25)!important;border-radius:10px!important}input:focus,select:focus,textarea:focus{outline:none!important;border-color:#35d7ff!important;box-shadow:0 0 0 3px rgba(53,215,255,.12)!important}
+button.primary,.primary,button[type=submit]{background:linear-gradient(110deg,#087fae,#6650c9)!important;color:white!important;border:1px solid rgba(120,220,255,.4)!important;border-radius:11px!important;box-shadow:0 7px 20px rgba(37,144,218,.2)!important}
+hr{border-color:var(--line)!important}h2,h3,h4{color:#eaf6ff!important}table{border-color:var(--line)!important}th{background:#172844!important;color:#c9eaff!important}td{border-color:var(--line)!important}
+@keyframes loraOrbit{to{transform:rotate(360deg)}}@keyframes loraLetterPulse{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.08);filter:brightness(1.35)}}@keyframes loraCoreFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.logo,.logo:before,.logo:after{animation:none!important}*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+<script>
+(()=>{const mark=document.querySelector('header .logo');if(mark){mark.setAttribute('role','img');mark.setAttribute('aria-label','LORA animated L emblem');mark.title='LORA — Next Generation Assistant'}document.title='LORA | Next-Gen AI Workspace';})();
+</script>
