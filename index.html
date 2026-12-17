@@ -806,7 +806,7 @@ label.keep{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13p
 <button class="a" id="load">Load from file</button><button class="a s" id="bulkBtn">📁 Bulk photos</button><input type="file" id="bulkPh" accept="image/*" multiple hidden><button class="a s" id="add">+ Add item</button><button class="a s" id="selAll">Select all</button><button class="a s" id="selNone">Unselect all</button><button class="a s" id="clr">Clear all</button><label class="keep"><input type="checkbox" id="keepOld"> Keep current items when I load a new file (add to list)</label><span class="mu" id="xs"></span>
 <div id="items"></div><p class="mu" style="font-size:12px">Butchery / Fish / Veg boards look best with a product photo — use “Photo” on each row, or “📁 Bulk photos” to add many at once (name each file like the product, e.g. Tomato.jpg or Red Onion.png). Leave Unit blank to use the department default (/KG, /500GM).</p></div></div>
 <div class="tool hidden" id="stOut" style="margin-top:16px"><button class="a" id="prt" style="margin-top:0">Print / Save PDF</button><button class="a s" id="jpg" style="margin-top:0">Download JPG (one per item)</button><button class="a s" id="pdf" style="margin-top:0">Download PDF</button><span class="mu" id="cnt"></span>
-<p class="mu" style="font-size:12px">Desktop print: 100% / Actual size, margins None, background graphics ON. On phones and tablets use Download PDF (exact paper size, colours kept).</p><div class="pv"><div id="sheets"></div></div></div></section>
+<p class="mu" style="font-size:12px">Print sends each page to the printer as one flat, print-ready image (fast, and works on every printer). In the print window choose Actual size / 100% and margins None. On phones and tablets use Download PDF.</p><div class="pv"><div id="sheets"></div></div></div></section>
 
 
 <section id="waste" class="hidden"><div class="tool" style="max-width:1100px"><h2>Veg &amp; Fruit Wastage Analysis</h2><p class="muted">Upload the daily wastage sheets as PDF, Excel or CSV (one or many files; text PDFs are read directly, scanned/photo PDFs are not). Pick the columns, then get the same report as before: total wastage, quantity of each item, high-wastage items, daily trend, and wastage vs sales.</p>
@@ -1003,7 +1003,7 @@ const E=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 const num=v=>{const n=parseFloat(String(v??'').replace(/,/g,'').replace(/[^\d.]/g,''));return isFinite(n)?n:null};
 const _show=show;show=function(id,b){_show(id,b);if(id==='studio')render()};
 const DVN={butch:'🥩 BUTCHERY',fish:'🐟 FISHERY',veg:'🥦 VEGETABLES & FRUITS',nonfood:'🛒 NON-FOOD ITEMS',vs:'🏷️ OTHER ITEMS'};
-function pickDiv(k){$('#tpl').value=k;tplChange();$('#stDivs').classList.add('hidden');$('#stChosen').classList.remove('hidden');$('#stWork').classList.remove('hidden');$('#stOut').classList.remove('hidden');$('#stLabel').textContent=DVN[k];render();$('#studio').scrollIntoView({block:'start'})}
+function pickDiv(k){$('#tpl').value=k;tplChange();$('#stDivs').classList.add('hidden');$('#stChosen').classList.remove('hidden');$('#stWork').classList.remove('hidden');$('#stOut').classList.remove('hidden');$('#stLabel').textContent=DVN[k];render();$('#studio').scrollIntoView({block:'start'});setTimeout(()=>{try{fontCSS()}catch(e){}},500)}
 function resetDiv(){$('#stDivs').classList.remove('hidden');$('#stChosen').classList.add('hidden');$('#stWork').classList.add('hidden');$('#stOut').classList.add('hidden');$('#studio').scrollIntoView({block:'start'})}
 function openStudio(k){showById('studio');k?pickDiv(k):resetDiv()}
 async function readRows(f){if(window.XLSX){const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),rows=[],hs=new Set;wb.SheetNames.forEach(n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{defval:''}).forEach(r=>{Object.keys(r).forEach(k=>hs.add(k));rows.push(r)}));return{heads:[...hs],rows}}
@@ -1066,7 +1066,7 @@ const later=()=>{clearTimeout(tm);tm=setTimeout(render,250)};
 function tplChange(){const T=TPL[$('#tpl').value],cur=$('#size').value;$('#size').innerHTML=T.z.map(z=>`<option value="${z}">${SZ[z][3]}</option>`).join('');if(T.z.includes(cur))$('#size').value=cur;list()}
 function list(){const d=dUnit(TPL[$('#tpl').value])||'unit';$('#items').innerHTML=items.map((it,i)=>`<div class="ir"><input type="checkbox" data-i="${i}" data-k="on" ${it.on?'checked':''}><input data-i="${i}" data-k="name" value="${E(it.name)}" placeholder="Product"><input data-i="${i}" data-k="price" value="${E(it.price)}" placeholder="0.00"><input data-i="${i}" data-k="u" value="${E(it.u)}" placeholder="${E(d)}"><label class="b2">${it.photo?'Photo ✓':'Photo'}<input type="file" accept="image/*" data-i="${i}" data-k="photo" hidden></label><button class="x" data-del="${i}">×</button></div><details class="ir-det"${it.adj?' open':''} ontoggle="items[${i}].adj=this.open"><summary>⚙ Tag text &amp; photo adjust</summary><div class="ir-adjust"><label>Tag text (this item only)<input data-i="${i}" data-k="tag" value="${E(it.tag||'')}" placeholder="uses the global tag"></label><label>Image fit<select data-i="${i}" data-k="photoFit"><option value="contain" ${(it.photoFit||'contain')==='contain'?'selected':''}>Fit full image (no cutting)</option><option value="cover" ${it.photoFit==='cover'?'selected':''}>Fill frame (may crop)</option><option value="fill" ${it.photoFit==='fill'?'selected':''}>Stretch to frame</option></select></label><label>Image zoom <span class="adj-value">${it.photoZoom??100}%</span><input type="range" min="70" max="180" step="1" value="${it.photoZoom??100}" data-i="${i}" data-k="photoZoom"></label><label>Move image left / right <span class="adj-value">${it.photoX??50}%</span><input type="range" min="0" max="100" step="1" value="${it.photoX??50}" data-i="${i}" data-k="photoX"></label><label>Move image up / down <span class="adj-value">${it.photoY??50}%</span><input type="range" min="0" max="100" step="1" value="${it.photoY??50}" data-i="${i}" data-k="photoY"></label></div></details>`).join('');render()}
 $('#items').addEventListener('input',e=>{const t=e.target,i=t.dataset.i;if(i===undefined||t.type==='file')return;const k=t.dataset.k;items[i][k]=t.type==='checkbox'?t.checked:(t.type==='range'?Number(t.value):t.value);const v=t.closest('label')?.querySelector('.adj-value');if(v&&t.type==='range')v.textContent=t.value+'%';later()});
-$('#items').addEventListener('change',e=>{const t=e.target,f=t.type==='file'&&t.files[0];if(!f)return;const r=new FileReader;r.onload=()=>{items[t.dataset.i].photo=r.result;list()};r.readAsDataURL(f)});
+$('#items').addEventListener('change',e=>{const t=e.target,f=t.type==='file'&&t.files[0];if(!f)return;blobData(f).then(d=>{items[t.dataset.i].photo=d;list()})});
 $('#items').addEventListener('click',e=>{const reset=e.target.dataset.reset;if(reset!==undefined){Object.assign(items[+reset],{photoFit:'contain',photoZoom:100,photoX:50,photoY:50});list();return}const d=e.target.dataset.del;if(d!==undefined){items.splice(+d,1);list()}});
 $('#add').onclick=()=>{items.unshift({name:'',price:'',u:'',tag:'',photo:'',on:true,photoFit:'contain',photoZoom:100,photoX:50,photoY:50});list();const bx=$('#items');bx.scrollTop=0;const f=bx.querySelector('input[data-k="name"]');if(f){f.scrollIntoView({block:'center'});f.focus()}};
 $('#clr').onclick=()=>{if(items.length&&!confirm('Remove all '+items.length+' items from the list?'))return;items=[];list()};$('#selAll').onclick=()=>{items.forEach(i=>i.on=true);list()};$('#selNone').onclick=()=>{items.forEach(i=>i.on=false);list()};
@@ -1077,7 +1077,15 @@ const h=src.heads,g=(re,d)=>{const i=guess(h,re);return h[i>=0?i:d]};$('#nc').in
 $('#load').onclick=()=>{const n=$('#nc').value,p=$('#pc').value,u=$('#uc').value;if(!n||!p||n===p)return alert('Choose different product and price columns');
 const ic=$('#ic').value;const add=src.rows.map(r=>({name:String(r[n]??'').trim(),price:num(r[p])===null?'':num(r[p]),u:u?String(r[u]??'').trim():'',photo:(v=>/^(https?:|data:)/i.test(v)?v:'')(ic?String(r[ic]??'').trim():''),on:true,photoFit:'contain',photoZoom:100,photoX:50,photoY:50})).filter(x=>x.name&&x.price!=='');const keep=$('#keepOld').checked;items=keep?items.concat(add):add;$('#xs').textContent=add.length+(keep?' items added to the existing list':' items loaded (previous list replaced)');list();fixRemote()};
 /* ---- LORA photo tools: Excel image links, bulk upload ---- */
-const blobData=b=>new Promise(ok=>{const r=new FileReader;r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)});
+const rawData=b=>new Promise(ok=>{const r=new FileReader;r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)});
+/* A 4 MB phone photo made every preview, print and PDF slow. Shrink each photo ONCE when it is added (max 1400 px; keeps transparency for cut-out PNGs). */
+async function shrinkImg(b,max=1400){try{if(!b||!/^image\//.test(b.type)||/svg/.test(b.type))return null;
+ const bm=window.createImageBitmap?await createImageBitmap(b):await new Promise((ok,no)=>{const i=new Image,u=URL.createObjectURL(b);i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=no;i.src=u});
+ const W=bm.width||bm.naturalWidth,H=bm.height||bm.naturalHeight,s=Math.min(1,max/Math.max(W,H));if(s===1&&b.size<400000){if(bm.close)bm.close();return null}
+ const w=Math.max(1,Math.round(W*s)),h=Math.max(1,Math.round(H*s)),cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(bm,0,0,w,h);if(bm.close)bm.close();
+ let alpha=false;if(/png|webp|gif/.test(b.type)){const d=x.getImageData(0,0,w,h).data;for(let i=3;i<d.length;i+=12){if(d[i]<250){alpha=true;break}}}
+ return cv.toDataURL(alpha?'image/png':'image/jpeg',.86)}catch(e){return null}}
+const blobData=async b=>(await shrinkImg(b))||await rawData(b);
 const redraw=()=>{list();try{render()}catch(e){}};
 async function toData(u){
  if(!u||u.startsWith('data:'))return u||'';
@@ -1124,18 +1132,46 @@ $('#bulkPh').onchange=async e=>{
  st.textContent=msg;redraw();
 };
 const isMobile=()=>/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent)||innerWidth<=700;
-function doPrint(){if(!chosen().length)return alert('Add products first');if(isMobile())return makePDF();const[w,h,n]=SZ[$('#size').value],r=$('#pr'),st=document.createElement('style');r.innerHTML=build();st.textContent=`@page{size:${n>1?210:w}mm ${n>1?297:h}mm;margin:0}html,body{width:auto!important;margin:0!important;padding:0!important}`;document.head.appendChild(st);document.body.classList.add('psprint');fit(r);(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fit(r);setTimeout(()=>{print();document.body.classList.remove('psprint');r.innerHTML='';st.remove()},200)})}
+/* ---- PRINT ----
+   Old way: printed the LIVE flyer (blur, masks, clip-paths, stacked text-shadows, web fonts). Printer drivers
+   struggle with that: slow spooling, and sometimes the printer prints raw PostScript/PCL text or shows an error.
+   (Saving a PDF first worked because the PDF is a flat image.)
+   New way: each sheet is first flattened to ONE plain image with the same engine used for the PDF, and only
+   those flat images go to the printer. Fast, identical on every printer, no driver errors. */
+const toBlob=(cv,q)=>new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('image encode failed')),'image/jpeg',q));
+async function eachSheet(maxPx,prog,fn){const box=await offBox(build());
+ try{const shs=[...box.querySelectorAll('.sh')];
+  for(let i=0;i<shs.length;i++){const sh=shs[i],W=sh.offsetWidth,H=sh.offsetHeight,sc=Math.max(1,Math.min(3,maxPx/Math.max(W,H)));
+   if(prog)prog(i+1,shs.length);const cv=await shot(sh,sc);await fn(cv,W,H,i);cv.width=cv.height=0;await new Promise(r=>setTimeout(r,0))}
+ }finally{box.remove()}}
+function printLive(){const[w,h,n]=SZ[$('#size').value],r=$('#pr'),st=document.createElement('style');r.innerHTML=build();st.textContent=`@page{size:${n>1?210:w}mm ${n>1?297:h}mm;margin:0}html,body{width:auto!important;margin:0!important;padding:0!important}`;document.head.appendChild(st);document.body.classList.add('psprint');fit(r);(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fit(r);setTimeout(()=>{print();document.body.classList.remove('psprint');r.innerHTML='';st.remove()},200)})}
+let printBusy=false;
+async function doPrint(){if(!chosen().length)return alert('Add products first');if(isMobile())return makePDF();if(printBusy)return;
+ printBusy=true;const b=$('#prt'),t=b.textContent,host=$('#pr'),urls=[];b.disabled=true;b.textContent='Preparing…';
+ const[w,h,n]=SZ[$('#size').value],pw=n>1?210:w,ph=n>1?297:h,st=document.createElement('style');
+ st.textContent=`@page{size:${pw}mm ${ph}mm;margin:0}html,body{width:auto!important;margin:0!important;padding:0!important}#pr .pg{overflow:hidden;break-after:page;page-break-after:always}#pr .pg:last-child{break-after:auto;page-break-after:auto}#pr .pg img{display:block;width:100%;height:100%}`;
+ let closed=false;const done=()=>{if(closed)return;closed=true;document.body.classList.remove('psprint');host.innerHTML='';st.remove();urls.forEach(u=>URL.revokeObjectURL(u));printBusy=false;b.disabled=false;b.textContent=t};
+ try{host.innerHTML='';const imgs=[];
+  await eachSheet(3000,(i,k)=>{b.textContent='Preparing '+i+'/'+k+'…'},async cv=>{const u=URL.createObjectURL(await toBlob(cv,.92));urls.push(u);
+   const d=document.createElement('div'),im=new Image;d.className='pg';d.style.cssText=`width:${pw}mm;height:${ph}mm`;im.alt='';im.src=u;d.appendChild(im);host.appendChild(d);imgs.push(im)});
+  await Promise.all(imgs.map(im=>im.decode?im.decode().catch(()=>{}):new Promise(r=>{im.onload=im.onerror=r})));
+  document.head.appendChild(st);document.body.classList.add('psprint');b.textContent=t;b.disabled=false;
+  addEventListener('afterprint',done,{once:true});
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  print();setTimeout(done,600000);
+ }catch(e){done();
+  if(confirm('Could not prepare the flyers for printing ('+(e&&e.message||e)+').\n\nPress OK to try the standard print instead.\n(If the printer shows errors, press Cancel and use "Download PDF".)')){printLive()}}}
 $('#prt').onclick=doPrint;
 /* ---- exact snapshot (keeps colours, shapes, masks, fonts) used by JPG + PDF ---- */
 let fontCssP=null;
-function fontCSS(){return fontCssP||(fontCssP=(async()=>{try{const l=document.querySelector('link[href*="fonts.googleapis"]');if(!l)return'';let css=await(await fetch(l.href)).text();for(const u of new Set(css.match(/url\([^)]+\)/g)||[])){try{const bl=await(await fetch(u.slice(4,-1).replace(/['"]/g,''))).blob(),d=await new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(bl)});css=css.split(u).join('url('+d+')')}catch(e){}}return css}catch(e){return''}})())}
+function fontCSS(){return fontCssP||(fontCssP=(async()=>{try{const l=document.querySelector('link[href*="fonts.googleapis"]');if(!l)return'';let css=await(await fetch(l.href)).text();for(const u of new Set(css.match(/url\([^)]+\)/g)||[])){try{const bl=await(await fetch(u.slice(4,-1).replace(/['"]/g,''))).blob(),d=await new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(bl)});css=css.split(u).join('url('+d+')')}catch(e){}}return css}catch(e){return''}})().then(c=>{if(!c)fontCssP=null;return c}))}
 async function snap(el,sc,noFetchFonts){const W=el.offsetWidth,H=el.offsetHeight,cl=el.cloneNode(true),S=[el,...el.querySelectorAll('*')],D=[cl,...cl.querySelectorAll('*')];
 S.forEach((n,i)=>{const cs=getComputedStyle(n);let t='';for(let j=0;j<cs.length;j++){const q=cs[j];t+=q+':'+cs.getPropertyValue(q)+';'}D[i].setAttribute('style',t)});
 cl.style.margin='0';cl.style.left='0';cl.style.top='0';
 const fc=(document.getElementById('antonFace')?document.getElementById('antonFace').textContent:'')+(noFetchFonts?'':await fontCSS()),xml=new XMLSerializer().serializeToString(cl),svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${W}px;height:${H}px"><style>${fc}</style>${xml}</div></foreignObject></svg>`,
 url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),img=new Image;
 await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('render'));img.src=url});
-const cv=document.createElement('canvas');cv.width=Math.round(W*sc);cv.height=Math.round(H*sc);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(img,0,0,cv.width,cv.height);cv.toDataURL('image/jpeg',.1);return cv}
+const cv=document.createElement('canvas');cv.width=Math.round(W*sc);cv.height=Math.round(H*sc);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(img,0,0,cv.width,cv.height);x.getImageData(0,0,1,1);return cv}
 /* html2canvas cannot draw vertical text, so turn the vertical AED label into rotated horizontal text for the capture only */
 function fixAED(root){root.querySelectorAll('.ag').forEach(e=>{const t=e.textContent,hp=!!e.closest('.hp');e.style.setProperty('writing-mode','horizontal-tb','important');e.style.setProperty('transform',hp?'translateY(-50%)':'none','important');e.style.setProperty('display','flex','important');e.style.setProperty('align-items','center','important');e.style.setProperty('justify-content','center','important');if(hp){e.style.setProperty('width','1.15em','important');e.style.setProperty('height','3em','important')}e.innerHTML='<span style="display:block;white-space:nowrap;line-height:1;transform:rotate(-90deg)">'+t+'</span>'})}
 async function shot(el,sc){const h2c=()=>html2canvas(el,{scale:sc,backgroundColor:'#fff',onclone:d=>fixAED(d)});
@@ -1153,8 +1189,8 @@ obj(c,()=>put(`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`));
 obj(m,()=>{put(`<</Type/XObject/Subtype/Image/Width ${p.pw}/Height ${p.ph}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.u8.length}>>\nstream\n`);put(p.u8);put('\nendstream')})});
 const x=len,N=3+n*3;put(`xref\n0 ${N}\n0000000000 65535 f \n`);for(let i=1;i<N;i++)put(String(off[i]).padStart(10,'0')+' 00000 n \n');put(`trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(ch,{type:'application/pdf'})}
 async function makePDF(){if(!chosen().length)return alert('Add products first');const b=$('#pdf'),t=b.textContent;b.disabled=true;b.textContent='Creating PDF…';
-try{const box=await offBox(build()),pg=[];for(const sh of box.querySelectorAll('.sh')){const W=sh.offsetWidth,H=sh.offsetHeight,sc=Math.max(1,Math.min(3,2400/Math.max(W,H))),cv=await shot(sh,sc),bin=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);pg.push({u8,pw:cv.width,ph:cv.height,w:W*.75,h:H*.75})}
-box.remove();const a=document.createElement('a');a.href=URL.createObjectURL(buildPDF(pg));a.download='flyers-'+$('#tpl').value+'.pdf';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}catch(e){alert('Could not create the PDF: '+e.message)}b.disabled=false;b.textContent=t}
+try{const pg=[];await eachSheet(2400,(i,k)=>{b.textContent='Creating PDF '+i+'/'+k+'…'},async(cv,W,H)=>{const u8=new Uint8Array(await(await toBlob(cv,.92)).arrayBuffer());pg.push({u8,pw:cv.width,ph:cv.height,w:W*.75,h:H*.75})});
+const a=document.createElement('a');a.href=URL.createObjectURL(buildPDF(pg));a.download='flyers-'+$('#tpl').value+'.pdf';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}catch(e){alert('Could not create the PDF: '+e.message)}b.disabled=false;b.textContent=t}
 $('#pdf').onclick=makePDF;
 /* ===== PRICE COMPARISON ===== */
 const cmp={base:null,others:[]};let res=[];
