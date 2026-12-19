@@ -805,8 +805,8 @@ label.keep{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13p
 <div class="g"><div><label>Product column</label><select id="nc"></select></div><div><label>Price column</label><select id="pc"></select></div><div><label>Unit column (optional)</label><select id="uc"></select></div><div><label>Image column (optional – link)</label><select id="ic"></select></div></div>
 <button class="a" id="load">Load from file</button><button class="a s" id="bulkBtn">📁 Bulk photos</button><input type="file" id="bulkPh" accept="image/*" multiple hidden><button class="a s" id="add">+ Add item</button><button class="a s" id="selAll">Select all</button><button class="a s" id="selNone">Unselect all</button><button class="a s" id="clr">Clear all</button><label class="keep"><input type="checkbox" id="keepOld"> Keep current items when I load a new file (add to list)</label><span class="mu" id="xs"></span>
 <div id="items"></div><p class="mu" style="font-size:12px">Butchery / Fish / Veg boards look best with a product photo — use “Photo” on each row, or “📁 Bulk photos” to add many at once (name each file like the product, e.g. Tomato.jpg or Red Onion.png). Leave Unit blank to use the department default (/KG, /500GM).</p></div></div>
-<div class="tool hidden" id="stOut" style="margin-top:16px"><button class="a" id="prt" style="margin-top:0">Print / Save PDF</button><button class="a s" id="jpg" style="margin-top:0">Download JPG (one per item)</button><button class="a s" id="pdf" style="margin-top:0">Download PDF</button><span class="mu" id="cnt"></span>
-<p class="mu" style="font-size:12px">Print sends each page to the printer as one flat, print-ready image (fast, and works on every printer). In the print window choose Actual size / 100% and margins None. On phones and tablets use Download PDF.</p><div class="pv"><div id="sheets"></div></div></div></section>
+<div class="tool hidden" id="stOut" style="margin-top:16px"><button class="a" id="prt" style="margin-top:0">⚡ Fast Print</button><button class="a s" id="prt2" style="margin-top:0">Print (safe image mode)</button><button class="a s" id="jpg" style="margin-top:0">Download JPG (one per item)</button><button class="a s" id="pdf" style="margin-top:0">Download PDF</button><span class="mu" id="cnt"></span>
+<p class="mu" style="font-size:12px">Fast Print sends the flyers straight to the printer (instant). If your printer shows errors or odd text, use Print (safe image mode). In the print window choose Actual size / 100% and margins None. On phones and tablets use Download PDF.</p><div class="pv"><div id="sheets"></div></div></div></section>
 
 
 <section id="waste" class="hidden"><div class="tool" style="max-width:1100px"><h2>Veg &amp; Fruit Wastage Analysis</h2><p class="muted">Upload the daily wastage sheets as PDF, Excel or CSV (one or many files; text PDFs are read directly, scanned/photo PDFs are not). Pick the columns, then get the same report as before: total wastage, quantity of each item, high-wastage items, daily trend, and wastage vs sales.</p>
@@ -1026,8 +1026,8 @@ return`<div class="p mk" style="width:${w}mm;height:${h}mm">${ph}<div class="mo"
 <div class="bx" style="${bs(bx)}">${svg(SHR,'#e30613')}<div class="bt" data-fit="${bh*.45}" style="${OUT('#5a0008')}">${l1?`<div>${l1}</div>`:''}<div style="color:#ffe600">${l2}</div></div></div>
 <div class="bx" style="${bs(sx)}">${svg(SHY,'#ffe600')}<div class="pz" data-fit="${sh*(un?.74:.95)}" style="${OUT('#fff',.025)};inset:${un?'5% 7% 26% 7%':'12% 7%'}"><span class="pi">${a}</span><span class="pd"><em>AED</em><b>${b}</b></span></div>${un?`<div class="un2" style="font-size:${sh*.095}mm">${un}</div>`:''}</div></div>`}
 function pVs(it,T,w,h,half){const[a,b]=split(it.price);let nm=E(it.name).toUpperCase();if(it.u)nm+=' '+E(it.u).toUpperCase();
-if(half)return`<div class="p hf" style="width:${w}mm;height:${h}mm"><div class="gh"><span data-fit="${h*.1}" data-nh="1">${E(($('#store').value||'Al Madina Express Hypermarket').trim()).toUpperCase()}</span>${(bd=>bd?`<i>${bd}</i>`:'')(E(($('#badge')?$('#badge').value:'SPECIAL PRICE').trim()).toUpperCase())}</div><div class="hn" data-fit="${w*.075}">${nm}</div><div class="hp"><b class="ag" style="font-size:${w*.045}mm">AED</b><span class="pr" data-fit="${h*.45}" data-nh="1"><span>${a}${b}</span></span></div></div>`;
-return`<div class="p vs" style="width:${w}mm;height:${h}mm"><img class="bn" src="${BN}" style="height:34%"><div class="hd" style="font-size:${w*.08}mm">${E($('#head').value||'Value Saver')}</div><div class="pill" style="top:36%;height:28%"><b class="ag" style="font-size:${w*.05}mm">AED</b><span class="pr" data-fit="${h*.4}" data-nh="1"><span>${a}${b}</span></span></div><div class="nm" style="top:66%;bottom:4%" data-fit="${w*.14}">${nm}</div></div>`}
+if(half)return`<div class="p hf" style="width:${w}mm;height:${h}mm"><div class="gh"><span data-fit="${h*.1}" data-nh="1">${E(($('#store').value||'Al Madina Express Hypermarket').trim()).toUpperCase()}</span>${(bd=>bd?`<i>${bd}</i>`:'')(E(($('#badge')?$('#badge').value:'SPECIAL PRICE').trim()).toUpperCase())}</div><div class="hn" data-fit="${w*.075}">${nm}</div><div class="hp"><b class="ag" style="font-size:${w*.045}mm">AED</b><span class="pr" data-fit="${h*.66}" data-nh="1"><span>${a}${b}</span></span></div></div>`;
+return`<div class="p vs" style="width:${w}mm;height:${h}mm"><img class="bn" src="${BN}" style="height:34%"><div class="hd" style="font-size:${w*.08}mm">${E($('#head').value||'Value Saver')}</div><div class="pill" style="top:35%;height:38%"><b class="ag" style="font-size:${w*.05}mm">AED</b><span class="pr" data-fit="${h*.56}" data-nh="1"><span>${a}${b}</span></span></div><div class="nm" style="top:75%;bottom:3%" data-fit="${w*.14}">${nm}</div></div>`}
 const poster=(it,k,w,h,z)=>{const html=TPL[k].d==='m'?((window.mktDesign&&$('#dsn')&&$('#dsn').value!=='classic')?mktDesign(it,k,w,h,$('#dsn').value):pMkt(it,TPL[k],w,h)):pVs(it,TPL[k],w,h,z==='half'||z==='third');const vars=`--flyer-fit:${it.photoFit||'contain'};--flyer-zoom:${(Number(it.photoZoom)||100)/100};--flyer-x:${it.photoX??50}%;--flyer-y:${it.photoY??50}%;`;return html.replace('style="width:',`style="${vars}width:`)};
 function fit(r){
  const nameSelector='.t-n,.hn,.nm,.poster-name,.poster-desc,.bt';
@@ -1152,7 +1152,7 @@ async function doPrint(){if(!chosen().length)return alert('Add products first');
  st.textContent=`@page{size:${pw}mm ${ph}mm;margin:0}html,body{width:auto!important;margin:0!important;padding:0!important}#pr .pg{overflow:hidden;break-after:page;page-break-after:always}#pr .pg:last-child{break-after:auto;page-break-after:auto}#pr .pg img{display:block;width:100%;height:100%}`;
  let closed=false;const done=()=>{if(closed)return;closed=true;document.body.classList.remove('psprint');host.innerHTML='';st.remove();urls.forEach(u=>URL.revokeObjectURL(u));printBusy=false;b.disabled=false;b.textContent=t};
  try{host.innerHTML='';const imgs=[];
-  await eachSheet(3000,(i,k)=>{b.textContent='Preparing '+i+'/'+k+'…'},async cv=>{const u=URL.createObjectURL(await toBlob(cv,.92));urls.push(u);
+  await eachSheet(2200,(i,k)=>{b.textContent='Preparing '+i+'/'+k+'…'},async cv=>{const u=URL.createObjectURL(await toBlob(cv,.85));urls.push(u);
    const d=document.createElement('div'),im=new Image;d.className='pg';d.style.cssText=`width:${pw}mm;height:${ph}mm`;im.alt='';im.src=u;d.appendChild(im);host.appendChild(d);imgs.push(im)});
   await Promise.all(imgs.map(im=>im.decode?im.decode().catch(()=>{}):new Promise(r=>{im.onload=im.onerror=r})));
   document.head.appendChild(st);document.body.classList.add('psprint');b.textContent=t;b.disabled=false;
@@ -1461,7 +1461,7 @@ window.mktDesign=function(it,k,w,h,dsn){
  const UN=(f)=>unit?T('t-u',f,unit):'';
 
  const cleanLike=(cls,extra)=>{const s=land?h:w*.8;
-  return root(cls,`${extra||''}<div class="cdw" style="${land?`left:${w*.03}mm;top:${h*.06}mm;width:${w*.55}mm;height:${h*.88}mm`:`left:${w*.05}mm;top:${h*.035}mm;width:${w*.9}mm;height:${h*.44}mm`}">${ph}</div><div class="rtw" style="${land?`left:${w*.6}mm;top:${h*.06}mm;width:${w*.37}mm;height:${h*.88}mm`:`left:${w*.05}mm;top:${h*.495}mm;width:${w*.9}mm;height:${h*.48}mm`}"><div class="tgw">${T('t-k',s*.07,discount||C.k)}</div>${T('t-n',s*.3,nm)}<div class="ln"></div><div class="pl">${T('t-p',s*.235,pr)}${T('t-a',s*.055,'AED'+(unit?' · '+unit:''))}</div></div>`)};
+  return root(cls,`${extra||''}<div class="cdw" style="${land?`left:${w*.03}mm;top:${h*.06}mm;width:${w*.4}mm;height:${h*.88}mm`:`left:${w*.05}mm;top:${h*.03}mm;width:${w*.9}mm;height:${h*.29}mm`}">${ph}</div><div class="rtw" style="${land?`left:${w*.45}mm;top:${h*.06}mm;width:${w*.52}mm;height:${h*.88}mm`:`left:${w*.05}mm;top:${h*.34}mm;width:${w*.9}mm;height:${h*.64}mm`}"><div class="tgw">${T('t-k',s*.07,discount||C.k)}</div>${T('t-n',s*.3,nm)}<div class="ln"></div><div class="pl">${T('t-p',s*.235,pr)}${T('t-a',s*.055,'AED'+(unit?' · '+unit:''))}</div></div>`)};
  if(dsn==='cleandark')return cleanLike('cleandark');
  if(dsn==='cleantint')return cleanLike('cleantint','<div class="bgt"></div>');
  if(dsn==='splitrev'){const s=land?h:w*.75;
@@ -1485,14 +1485,14 @@ window.mktDesign=function(it,k,w,h,dsn){
  if(dsn==='luxe'){const s=land?h:w*.8;
   return root('luxe',`<div class="ph">${ph}</div><div class="frame"></div><div class="info">${T('t-k',s*.05,discount||C.k)}${T('t-n',s*.12,nm,`height:${s*.17}mm`)}<div class="rule"></div><div class="prbox">${T('t-p',s*.25,pr)}</div>${T('t-a',s*.045,'AED'+(unit?' · '+unit:''))}</div>`)}
  if(dsn==='clean'){const s=land?h:w*.8;
-  return root('clean',`<div class="cdw" style="${land?`left:${w*.03}mm;top:${h*.06}mm;width:${w*.55}mm;height:${h*.88}mm`:`left:${w*.05}mm;top:${h*.035}mm;width:${w*.9}mm;height:${h*.44}mm`}">${ph}</div><div class="rtw" style="${land?`left:${w*.6}mm;top:${h*.06}mm;width:${w*.37}mm;height:${h*.88}mm`:`left:${w*.05}mm;top:${h*.495}mm;width:${w*.9}mm;height:${h*.48}mm`}"><div class="tgw">${T('t-k',s*.07,discount||C.k)}</div>${T('t-n',s*.3,nm)}<div class="ln"></div><div class="pl">${T('t-p',s*.235,pr)}${T('t-a',s*.055,'AED'+(unit?' · '+unit:''))}</div></div>`)}
+  return root('clean',`<div class="cdw" style="${land?`left:${w*.03}mm;top:${h*.06}mm;width:${w*.4}mm;height:${h*.88}mm`:`left:${w*.05}mm;top:${h*.03}mm;width:${w*.9}mm;height:${h*.29}mm`}">${ph}</div><div class="rtw" style="${land?`left:${w*.45}mm;top:${h*.06}mm;width:${w*.52}mm;height:${h*.88}mm`:`left:${w*.05}mm;top:${h*.34}mm;width:${w*.9}mm;height:${h*.64}mm`}"><div class="tgw">${T('t-k',s*.07,discount||C.k)}</div>${T('t-n',s*.3,nm)}<div class="ln"></div><div class="pl">${T('t-p',s*.235,pr)}${T('t-a',s*.055,'AED'+(unit?' · '+unit:''))}</div></div>`)}
  if(dsn==='neon'){const s=land?h:w*.8;
   return root('neon',`<div class="ph">${ph}</div><div class="sd">${T('t-k',s*.07,C.k)}${T('t-n',s*.17,nm,`height:${s*.34}mm`)}<div class="pb">${T('t-p',s*.3,pr)}${T('t-a',s*.055,'AED'+(unit?' · '+unit:''))}</div></div>`)}
  return pMkt(it,TPL[k],w,h)};
 const st=document.createElement('style');st.textContent=document.getElementById('mpCss').textContent;
 const dsw=document.getElementById('dsn');let dsDept=null,dsOther=null;
 /* All fresh-food departments share the same professional design collection */
-function fillDS(){const k=document.getElementById('tpl').value;if(k===dsDept)return;dsDept=k;const marketKeys=['clean','split','cleandark','cleantint','splitrev','splitdiag','splitcircle'];const offerKeys=['of1','of2','of3','of4','of5','of6','of7','of8'];const keys=marketKeys;dsw.innerHTML=keys.map(v=>`<option value="${v}">${DS[v]}</option>`).join('');dsw.value=dsOther&&keys.includes(dsOther)?dsOther:'clean'}
+function fillDS(){const k=document.getElementById('tpl').value;if(k===dsDept)return;dsDept=k;const marketKeys=['clean','split','cleandark','cleantint','splitrev','splitdiag'];const offerKeys=['of1','of2','of3','of4','of5','of6','of7','of8'];const keys=marketKeys;dsw.innerHTML=keys.map(v=>`<option value="${v}">${DS[v]}</option>`).join('');dsw.value=dsOther&&keys.includes(dsOther)?dsOther:'clean'}
 dsw.onchange=()=>{dsOther=dsw.value;render()};
 const _r=render;render=function(){fillDS();document.getElementById('dsw').style.display=document.getElementById('tpl').value==='vs'?'none':'';_r()};
 fillDS();
@@ -1568,6 +1568,62 @@ const H=["Bill No","Date","Amount received AED","Balance out AED","Net bill AED"
 const csv=[H,...rows.map(r=>[r.fullBill,r.date,r.amount.toFixed(2),r.bal.toFixed(2),(r.amount-r.bal).toFixed(2),r.lastTime,r.details,r.cashier,r.pos,r.shift,r.lines])].map(x=>x.map(csvE).join(",")).join("\r\n");
 const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));a.download=GR[act][0].replace(/[^a-z0-9]+/gi,"_")+".csv";a.click();URL.revokeObjectURL(a.href)};
 $("bsReset").onclick=()=>{$("bsPay").value="";$("bsItems").value="";$("bsRes").classList.add("hidden");all=[];$("bsStatus").textContent="Choose both Excel files, then click “Match bills & create groups”."};
+})();
+</script>
+
+<style id="loraBigPrice">
+.lp .lt,.lp .ln2,.lp .lpb{position:absolute;display:flex;align-items:center;justify-content:center}
+.lp .cdw{position:absolute}
+.lp .lpb{background:#111;border-radius:5mm;border-bottom:2mm solid var(--c);overflow:hidden;box-shadow:0 2mm 5mm #0002}
+.pw{display:inline-flex;flex-direction:column;align-items:center;white-space:nowrap;line-height:.82;color:#ffe600;font-family:Impact,"Arial Black",Anton,sans-serif;font-weight:400}
+.pw .pr2{display:flex;align-items:flex-end;line-height:.82}.pw .pi{line-height:.82}
+.pw .pdc{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;margin-left:.02em}
+.pw .pdc u{text-decoration:none;font-size:.2em;line-height:1;font-style:normal;color:var(--ab,#ff4040);letter-spacing:.05em;margin:0 0 .08em 0}
+.pw .pdc s{text-decoration:none;font-size:.5em;line-height:.82}
+.pw>em{font-style:normal;font-size:.1em;line-height:1;margin-top:.12em;color:var(--ab,#ff4040);letter-spacing:.08em;white-space:nowrap}
+.lpp{padding:0!important;display:flex!important;align-items:center;justify-content:center;overflow:hidden;flex:none!important}
+.hf .gh{flex-basis:15%!important}.hf .hn{flex-basis:23%!important}
+.lp .pw{--ab:#ff4040}.mp-split .lpp .pw{color:#e30613;--ab:#0a3d91}.mp-splitrev .lpp .pw{color:var(--c);--ab:#111827}.mp-splitdiag .lpp .pw{color:#fff;--ab:#ffe600}.mp-splitcircle .lpp .pw{color:#fff;--ab:#ffc400}
+.mp-split.pt .pn{top:44%;height:56%}.mp-split.pt .ph,.mp-split.pt .gl{height:50%}
+.mp-splitrev.pt .pn{height:56%}.mp-splitrev.pt .ph,.mp-splitrev.pt .gl{height:50%;top:50%}
+.mp-split:not(.pt) .pn,.mp-splitrev:not(.pt) .pn{width:56%}.mp-split:not(.pt) .ph,.mp-split:not(.pt) .gl,.mp-splitrev:not(.pt) .ph,.mp-splitrev:not(.pt) .gl{width:52%}
+</style>
+<script id="loraBigPriceJS">
+(()=>{
+ const CAT={butch:{k:'FRESH',e:'🥩',c:'#e30613',d:'#6b0008'},fish:{k:'FRESH',e:'🐟',c:'#0b78b8',d:'#04324f'},veg:{k:'FRESH',e:'🥦',c:'#17a34a',d:'#064e22'},nonfood:{k:'OFFER',e:'🛒',c:'#7c3aed',d:'#2e1065'}};
+ const CL=['clean','cleandark','cleantint'],_fit=fit,_m=window.mktDesign;
+ function myClean(it,k,w,h,dsn){
+  const C=CAT[k]||CAT.butch,land=w>h,[a,b]=split(it.price),
+   u=(it.u||dUnit(TPL[k])||'').toString().trim().toUpperCase().replace(/^\//,''),unit=u?'PER '+u:'',nm=E(it.name).toUpperCase(),
+   tg=E(((it.tag&&it.tag.trim())||($('#badge')&&$('#badge').value)||'').trim())||C.k,
+   ph=it.photo?`<img class="mp-img" src="${it.photo}">`:`<div class="mp-ph"><span>${C.e}</span></div>`,
+   R=(l,t,ww,hh)=>`left:${w*l}mm;top:${h*t}mm;width:${w*ww}mm;height:${h*hh}mm`,
+   Z=land?{ph:[.03,.06,.46,.88],tg:[.52,.05,.46,.10],nm:[.53,.17,.44,.2],pr:[.52,.40,.46,.55]}:{ph:[.05,.025,.9,.40],tg:[.05,.435,.9,.05],nm:[.05,.49,.9,.10],pr:[.05,.60,.9,.36]},
+   th=h*Z.tg[3],nh=h*Z.nm[3],ph2=h*Z.pr[3];
+  return `<div class="p mp mp-${dsn}${land?'':' pt'} lp" style="width:${w}mm;height:${h}mm;--c:${C.c};--d:${C.d};--g:${C.c}">${dsn==='cleantint'?'<div class="bgt"></div>':''}<div class="cdw" style="${R(...Z.ph)}">${ph}</div><div class="lt" style="${R(...Z.tg)}"><div class="tgw"><span class="t-k" data-fit="${th*.55}" data-nh="1">${tg}</span></div></div><div class="ln2" style="${R(...Z.nm)}"><span class="t-n" data-fit="${nh*.5}" style="height:${nh}mm;display:flex;align-items:center;justify-content:center">${nm}</span></div><div class="lpb" data-h="${ph2}" style="${R(...Z.pr)}"><div class="pw"><div class="pr2"><span class="pi">${a}</span><span class="pdc"><u>AED</u><s>${b}</s></span></div>${unit?`<em>${unit}</em>`:''}</div></div></div>`}
+ window.mktDesign=function(it,k,w,h,dsn){if(CL.includes(dsn))return myClean(it,k,w,h,dsn);const o=_m(it,k,w,h,dsn);
+  if(!/^split/.test(dsn))return o;const land=w>h,[pa,pb]=split(it.price),uu=(it.u||dUnit(TPL[k])||'').toString().trim().toUpperCase().replace(/^\//,''),ppH=h*(/^split(rev)?$/.test(dsn)?(land?.58:.56*.52):(land?.5:.5*.52));
+  return o.replace(/<span class="t-u"[^>]*>[^<]*<\/span>/,'').replace(/<div class="pp">[\s\S]*?<\/div>/,`<div class="pp lpp" data-h="${ppH}" style="height:${ppH}mm"><div class="pw"><div class="pr2"><span class="pi">${pa}</span><span class="pdc"><u>AED</u><s>${pb}</s></span></div>${uu?`<em>PER ${uu}</em>`:''}</div></div>`)};
+ fit=function(r){
+  r.querySelectorAll('.mp-split .pn .t-p,.mp-splitrev .pn .t-p,.mp-splitdiag .pn .t-p,.mp-splitcircle .pn .t-p').forEach(e=>{if(e.dataset.bp)return;e.dataset.bp=1;const p=e.closest('.p'),H=parseFloat(p.style.height),W=parseFloat(p.style.width);e.dataset.fit=Math.max(+e.dataset.fit,H*(W>H?1:.5)*.27)});
+  _fit(r);
+  r.querySelectorAll('.lpb,.lpp').forEach(b=>{const w=b.querySelector('.pw');let s=(+b.dataset.h)*1.1,n=0;w.style.fontSize=s+'mm';
+   const ok=()=>w.offsetWidth<=b.clientWidth*.93&&w.offsetHeight<=b.clientHeight*.9;
+   while(!ok()&&n++<150&&s>2){s*=.97;w.style.fontSize=s+'mm'}})};
+ async function printFast(){
+  if(!chosen().length)return alert('Add products first');
+  if(isMobile())return makePDF();
+  const[w,h,n]=SZ[$('#size').value],pw=n>1?210:w,ph=n>1?297:h,r=$('#pr'),st=document.createElement('style');
+  r.innerHTML=build();
+  st.textContent=`@page{size:${pw}mm ${ph}mm;margin:0}html,body{width:auto!important;margin:0!important;padding:0!important}`;
+  document.head.appendChild(st);document.body.classList.add('psprint');
+  try{if(document.fonts)await document.fonts.ready}catch(e){}
+  fit(r);
+  await new Promise(q=>requestAnimationFrame(()=>requestAnimationFrame(q)));
+  const done=()=>{document.body.classList.remove('psprint');r.innerHTML='';st.remove()};
+  addEventListener('afterprint',done,{once:true});print();setTimeout(done,600000);
+ }
+ $('#prt').onclick=printFast;$('#prt2').onclick=doPrint;
 })();
 </script>
 </body></html>
