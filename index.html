@@ -1693,3 +1693,206 @@ $('#items').addEventListener('click',e=>{const r=e.target.dataset.reset;if(r!==u
 list();
 })();
 </script>
+<style id="lora-multi-photo-styles">
+/* Multi-photo frame: thumbnails, remove tools, merge style */
+.mp-det{margin:-2px 0 10px 28px}.mp-det summary{cursor:pointer;font-size:12px;color:var(--accent);font-weight:700;padding:2px 0}
+.mp-box{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);margin-top:6px}
+.mp-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.mp-t{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;border:2px solid var(--line);background:#0004;transition:border-color .2s,box-shadow .2s,transform .2s}
+.mp-t.sel{border-color:#ff4d5e;box-shadow:0 0 0 3px #ff4d5e44}
+.mp-t img{width:100%;height:100%;object-fit:cover;display:block}
+.mp-t input[type=checkbox]{position:absolute;left:5px;top:5px;width:20px;height:20px;padding:0;margin:0;accent-color:#ff4d5e;cursor:pointer}
+.mp-t .mp-x{position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;border:0;background:#000c;color:#fff;cursor:pointer;line-height:1;padding:0;font-size:16px;margin:0}
+.mp-t .mp-x:hover{background:#ff4d5e}
+.mp-t .mp-n{position:absolute;left:5px;bottom:5px;background:#000b;color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px}
+.mp-mv{position:absolute;right:3px;bottom:3px;display:flex;gap:2px}
+.mp-mv button{width:22px;height:20px;border:0;border-radius:5px;background:#000b;color:#fff;font-size:10px;cursor:pointer;padding:0;margin:0}
+.mp-mv button:hover{background:var(--accent);color:#061a15}
+.mp-acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;align-items:center}
+.mp-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;margin:0!important;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--text)!important;cursor:pointer;font-size:12px!important;font-weight:700;width:auto}
+.mp-btn:hover{border-color:var(--accent)}
+.mp-btn.add{background:var(--accent);color:#061a15!important;border-color:transparent}
+.mp-btn.danger{color:#ff6b7a!important;border-color:#ff6b7a66}
+.mp-btn:disabled{opacity:.4;cursor:not-allowed}
+.mp-empty{padding:14px;text-align:center;color:var(--muted);font-size:12px;border:1px dashed var(--line);border-radius:10px}
+.mp-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+.mp-opts label{margin:0;font-size:11px;display:flex;flex-direction:column;gap:4px}
+.mp-opts select{padding:7px 8px;font-size:12px}
+.mp-hint{font-size:11px;color:var(--muted);margin-top:8px}
+@media(max-width:700px){.mp-det{margin-left:0}}
+</style>
+<script id="lora-multi-photo">
+/* =====================================================================
+   LORA multi-photo frames
+   - Add 2..8 photos to ONE product frame
+   - Remove one, several (tick boxes) or all of them
+   - Photos are merged into a single designed image (blend / slant /
+     cascade / grid) so every existing flyer design, print, PDF and JPG
+     keeps working and the image always fits its frame.
+   ===================================================================== */
+(()=>{
+const MAXP=8;
+const LAYOUTS=[['auto','Auto – best for the number of photos',''],['showcase','Showcase – side by side, slight overlap','Product showcase (whole product visible)'],['stack','Depth stack – hero in front','Product showcase (whole product visible)'],['fan','Fan – spread like cards','Product showcase (whole product visible)'],['spot','Spotlight – one big + small ones','Product showcase (whole product visible)'],['blend','Blend – soft fade merge','Photo collage (photos cropped to fill)'],['slant','Slant – diagonal strips','Photo collage (photos cropped to fill)'],['cascade','Cascade – overlapping photo cards','Photo collage (photos cropped to fill)'],['grid','Grid – clean tiles','Photo collage (photos cropped to fill)']];
+const SHAPES=[['auto','Auto – match the flyer size'],['wide','Wide'],['square','Square'],['tall','Tall']];
+
+//@@COMPOSE-START
+const EASE=[[0,0],[.25,.1],[.5,.5],[.75,.9],[1,1]];
+function drawCover(c,img,x,y,w,h){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,s=Math.max(w/iw,h/ih),sw=w/s,sh=h/s;c.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,x,y,w,h)}
+function rr(c,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function feather(c,w,h,e){const edge=(x0,y0,x1,y1)=>{const g=c.createLinearGradient(x0,y0,x1,y1);EASE.forEach(([p,a])=>g.addColorStop(p,'rgba(0,0,0,'+a+')'));c.globalCompositeOperation='destination-in';c.fillStyle=g;c.fillRect(0,0,w,h)};
+ if(e.l>0)edge(0,0,e.l,0);if(e.r>0)edge(w,0,w-e.r,0);if(e.t>0)edge(0,0,0,e.t);if(e.b>0)edge(0,h,0,h-e.b);c.globalCompositeOperation='source-over'}
+function cell(img,w,h,e){const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(w));cv.height=Math.max(1,Math.round(h));const c=cv.getContext('2d');drawCover(c,img,0,0,cv.width,cv.height);feather(c,cv.width,cv.height,e);return cv}
+/* ---------- whole-product helpers ---------- */
+/* trims empty space and (optionally) removes a plain white photo background so products can overlap cleanly */
+function prep(img,clean){
+ const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,s=Math.min(1,900/Math.max(iw,ih)),w=Math.max(1,Math.round(iw*s)),h=Math.max(1,Math.round(ih*s));
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);
+ let d;try{d=x.getImageData(0,0,w,h)}catch(e){return c}
+ const p=d.data,bg=k=>p[k+3]<12||(p[k]>=226&&p[k+1]>=226&&p[k+2]>=226);
+ if(clean&&[0,(w-1)*4,(h-1)*w*4,((h-1)*w+w-1)*4].every(bg)){
+  const seen=new Uint8Array(w*h),st=new Int32Array(w*h);let sp=0;
+  const push=(px,py)=>{if(px<0||py<0||px>=w||py>=h)return;const q=py*w+px;if(seen[q]||!bg(q*4))return;seen[q]=1;st[sp++]=q};
+  for(let i=0;i<w;i++){push(i,0);push(i,h-1)}for(let j=0;j<h;j++){push(0,j);push(w-1,j)}
+  while(sp){const q=st[--sp],px=q%w,py=(q-px)/w;push(px+1,py);push(px-1,py);push(px,py+1);push(px,py-1)}
+  const edge=[];for(let q=0;q<w*h;q++){if(seen[q])continue;const px=q%w,py=(q-px)/w;if((px>0&&seen[q-1])||(px<w-1&&seen[q+1])||(py>0&&seen[q-w])||(py<h-1&&seen[q+w]))edge.push(q)}
+  for(let q=0;q<w*h;q++)if(seen[q])p[q*4+3]=0;
+  for(const q of edge){const k=q*4,m=Math.min(p[k],p[k+1],p[k+2]);if(m>185)p[k+3]=Math.max(0,Math.min(255,(255-m)*4))}
+  x.putImageData(d,0,0);
+ }
+ let x0=w,y0=h,x1=-1,y1=-1;for(let q=0;q<w*h;q++){if(p[q*4+3]>20){const px=q%w,py=(q-px)/w;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py}}
+ if(x1<x0||(x1-x0)*(y1-y0)<w*h*.02)return prep.raw(img,w,h);
+ const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o}
+prep.raw=(img,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);return c};
+function put(x,sp,X,Y,w,h,rot,mn){x.save();x.translate(X,Y);if(rot)x.rotate(rot*Math.PI/180);x.shadowColor='rgba(0,0,0,.36)';x.shadowBlur=mn*.03;x.shadowOffsetY=mn*.012;x.drawImage(sp,-w/2,-h/2,w,h);x.restore()}
+function floor(x,cx,y,rx,mn){const ry=mn*.028;x.save();x.translate(cx,y);x.scale(1,ry/rx);const g=x.createRadialGradient(0,0,0,0,0,rx);g.addColorStop(0,'rgba(0,0,0,.30)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,rx,0,7);x.fill();x.restore()}
+function showcaseRow(x,sps,bx,by,bw,bh,mn){
+ const n=sps.length,A=sps.map(s=>s.width/s.height),ov=.1;
+ const tot=A.reduce((a,b)=>a+b,0)-ov*A.slice(0,-1).reduce((a,v,i)=>a+Math.min(v,A[i+1]),0),h0=Math.min(bh,bw/tot),total=tot*h0;
+ let cur=bx+(bw-total)/2;const cy=by+bh/2;floor(x,bx+bw/2,cy+h0/2,total*.5,mn);
+ sps.forEach((s,i)=>{const w=A[i]*h0;put(x,s,cur+w/2,cy,w,h0,0,mn);cur+=w-(i<n-1?ov*Math.min(w,A[i+1]*h0):0)})}
+function composeProducts(L,imgs,clean,W,H,x){
+ const n=imgs.length,sps=imgs.map(i=>prep(i,clean)),mn=Math.min(W,H),pad=mn*.05,AW=W-2*pad,AH=H-2*pad;
+ if(L==='showcase'){
+  if(n<=4)showcaseRow(x,sps,pad,pad,AW,AH,mn);
+  else{const a=Math.ceil(n/2),bh=AH/2;showcaseRow(x,sps.slice(0,a),pad,pad,AW,bh,mn);showcaseRow(x,sps.slice(a),pad,pad+bh,AW,bh,mn)}
+ }else if(L==='stack'){ /* hero in front, the rest tucked behind it on both sides */
+  const sc=k=>Math.pow(.86,Math.ceil(k/2)),hs=sps.map((_,k)=>AH*sc(k)),ws=sps.map((s,k)=>hs[k]*s.width/s.height),cx=[0];let l=-ws[0]/2,r=ws[0]/2;
+  for(let k=1;k<n;k++){if(k%2){const c=l+.3*ws[k]-ws[k]/2;cx[k]=c;l=c-ws[k]/2}else{const c=r-.3*ws[k]+ws[k]/2;cx[k]=c;r=c+ws[k]/2}}
+  const f=Math.min(1,AW/(r-l)),mid=(l+r)/2,base=(H+hs[0]*f)/2;floor(x,W/2,base,(r-l)*f*.5,mn);
+  [...sps.keys()].sort((a,b)=>b-a).forEach(k=>{const h=hs[k]*f,w=ws[k]*f;put(x,sps[k],W/2+(cx[k]-mid)*f,base-h/2,w,h,k===0?0:(k%2?-4:4),mn)});
+ }else if(L==='fan'){ /* spread like a hand of cards, all pivoting at the bottom */
+  const step=n===2?15:n<=4?12:8,hh=AH,items=sps.map((s,i)=>{const w=hh*s.width/s.height,th=(i-(n-1)/2)*step*Math.PI/180,dx=(i-(n-1)/2)*w*.2;return{s,w,th,dx,i}});
+  let a=1e9,b=-1e9,c=1e9,d=-1e9;items.forEach(o=>{[[-o.w/2,0],[o.w/2,0],[-o.w/2,-hh],[o.w/2,-hh]].forEach(([px,py])=>{const X=px*Math.cos(o.th)-py*Math.sin(o.th)+o.dx,Y=px*Math.sin(o.th)+py*Math.cos(o.th);a=Math.min(a,X);b=Math.max(b,X);c=Math.min(c,Y);d=Math.max(d,Y)})});
+  const f=Math.min(AW/(b-a),AH/(d-c)),tx=W/2-f*(a+b)/2,ty=H/2-f*(c+d)/2;
+  x.save();x.translate(tx,ty);x.scale(f,f);items.slice().sort((p,q)=>Math.abs(q.th)-Math.abs(p.th)).forEach(o=>{x.save();x.translate(o.dx,0);x.rotate(o.th);x.shadowColor='rgba(0,0,0,.36)';x.shadowBlur=mn*.03/f;x.shadowOffsetY=mn*.012/f;x.drawImage(o.s,-o.w/2,-hh,o.w,hh);x.restore()});x.restore();
+ }else{ /* spotlight: one big hero, the others small in front of it */
+  const hh=AH,hw=hh*sps[0].width/sps[0].height,sh=hh*.52;let right=hw;const pos=[];
+  for(let k=1;k<n;k++){const w=sh*sps[k].width/sps[k].height,left=(k===1?hw-.28*w:right-.15*w);pos.push({k,w,cx:left+w/2});right=left+w}
+  const f=Math.min(1,AW/right),base=(H+hh*f)/2,off=W/2-f*right/2;floor(x,W/2,base,right*f*.5,mn);
+  put(x,sps[0],off+f*hw/2,base-hh*f/2,hw*f,hh*f,0,mn);pos.forEach(o=>put(x,sps[o.k],off+f*o.cx,base-sh*f/2,o.w*f,sh*f,o.k%2?-3:3,mn));
+ }}
+function compose(imgs,layout,aspect,clean){
+ let W,H;if(aspect>=1){W=1200;H=Math.round(W/aspect)}else{H=1200;W=Math.round(H*aspect)}
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),n=imgs.length,hz=W>=H,main=hz?W:H,cross=hz?H:W,mn=Math.min(W,H);
+ const L=layout==='auto'?(n===3?'stack':'showcase'):layout;
+ if(['showcase','stack','fan','spot'].includes(L)){composeProducts(L,imgs,clean!==false,W,H,x)}
+ else if(L==='blend'){ /* every photo fades softly into the next one - no gaps, no hard seams */
+  const o=.32,cw=main/(n-(n-1)*o),step=cw*(1-o),f=cw*o,ef=mn*.012;
+  imgs.forEach((im,i)=>{const e=hz?{l:i>0?f:ef,r:i===n-1?ef:0,t:ef,b:ef}:{t:i>0?f:ef,b:i===n-1?ef:0,l:ef,r:ef};
+   const c=hz?cell(im,cw,cross,e):cell(im,cross,cw,e);x.drawImage(c,hz?i*step:0,hz?0:i*step)});
+ }else if(L==='slant'){ /* diagonal strips like a poster */
+  const gap=mn*.012,s=cross*.16,seg=main/n,pos=(k,v)=>(k>0&&k<n?k*seg+s*(.5-v/cross):k*seg);
+  const pt=(u,v)=>hz?[u,v]:[v,u];
+  imgs.forEach((im,i)=>{const gl=i>0?gap/2:0,gr=i<n-1?gap/2:0,Lt=pos(i,0)+gl,Lb=pos(i,cross)+gl,Rt=pos(i+1,0)-gr,Rb=pos(i+1,cross)-gr,
+   u0=Math.min(Lt,Lb),u1=Math.max(Rt,Rb);x.save();x.beginPath();[pt(Lt,0),pt(Rt,0),pt(Rb,cross),pt(Lb,cross)].forEach((p,k)=>k?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.clip();
+   if(hz)drawCover(x,im,u0,0,u1-u0,cross);else drawCover(x,im,0,u0,cross,u1-u0);x.restore()});
+ }else if(L==='cascade'){ /* overlapping photo cards with soft shadow */
+  const cs=n===1?1:1+(n-1)*.55,cm=Math.min(main/cs*.9,cross*.8),cx2=Math.min(cross*.76,cm*1.12),rot=[-6,4,-3,5,-4,3,-5,4],
+   pts=imgs.map((_,i)=>{const t=n>1?i/(n-1):.5,u=cm/2+mn*.05+t*(main-cm-mn*.1),v=cross/2+(i%2?-1:1)*cross*.025;return{i,u,v}}),
+   order=pts.slice().sort((a,b)=>Math.abs(b.u-main/2)-Math.abs(a.u-main/2));
+  order.forEach(p=>{const cwid=hz?cm:cx2,chei=hz?cx2:cm,bw=Math.min(cwid,chei)*.03,X=hz?p.u:p.v,Y=hz?p.v:p.u;x.save();x.translate(X,Y);x.rotate(rot[p.i%rot.length]*Math.PI/180);
+   x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=mn*.03;x.shadowOffsetY=mn*.012;x.fillStyle='#fff';rr(x,-cwid/2,-chei/2,cwid,chei,mn*.025);x.fill();x.shadowColor='transparent';
+   rr(x,-cwid/2+bw,-chei/2+bw,cwid-2*bw,chei-2*bw,mn*.018);x.clip();drawCover(x,imgs[p.i],-cwid/2+bw,-chei/2+bw,cwid-2*bw,chei-2*bw);x.restore()});
+ }else{ /* grid */
+  const g=mn*.014,r=mn*.025,tile=(im,X,Y,w,h)=>{x.save();rr(x,X,Y,w,h,r);x.clip();drawCover(x,im,X,Y,w,h);x.restore()};
+  if(n===1)tile(imgs[0],0,0,W,H);
+  else if(n===3){if(hz){const bw=W*.58;tile(imgs[0],0,0,bw,H);const sw=W-bw-g,sh=(H-g)/2;tile(imgs[1],bw+g,0,sw,sh);tile(imgs[2],bw+g,sh+g,sw,sh)}
+   else{const bh=H*.58;tile(imgs[0],0,0,W,bh);const sh=H-bh-g,sw=(W-g)/2;tile(imgs[1],0,bh+g,sw,sh);tile(imgs[2],sw+g,bh+g,sw,sh)}}
+  else{const cols=Math.max(1,Math.min(n,Math.ceil(Math.sqrt(n*W/H)))),rows=Math.ceil(n/cols),ch=(H-g*(rows-1))/rows;let k=0;
+   for(let rI=0;rI<rows;rI++){const cnt=rI===rows-1?n-cols*(rows-1):cols,cw2=(W-g*(cnt-1))/cnt;for(let c2=0;c2<cnt;c2++)tile(imgs[k++],c2*(cw2+g),rI*(ch+g),cw2,ch)}}
+ }
+ let u=cv.toDataURL('image/webp',.9);if(!/^data:image\/webp/.test(u))u=cv.toDataURL('image/png');return u}
+//@@COMPOSE-END
+
+const $q=s=>document.querySelector(s);
+const loadImg=s=>new Promise(ok=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=s});
+/* photos of an item: the stored list is only trusted while it.photo is still the merged image we made from it */
+const gp=it=>Array.isArray(it.photos)&&it.photos.length&&it._pm===it.photo?it.photos:(it.photo?[it.photo]:[]);
+const aspectOf=it=>{const s=it.mShape||'auto';if(s==='wide')return 1.6;if(s==='square')return 1;if(s==='tall')return .75;const z=($q('#size')||{}).value||'';return /l$/.test(z)?.9:(z==='half'||z==='third')?1.4:1.25};
+const status=t=>{const x=$q('#xs');if(x)x.textContent=t};
+
+async function rebuild(it){
+ const tok=it._tok=(it._tok||0)+1,ps=(it.photos||[]).slice(0,MAXP);it.photos=ps;
+ if(!ps.length){it.photo='';it._pm='';return}
+ if(ps.length===1){it.photo=ps[0];it._pm=it.photo;return}
+ status('Merging '+ps.length+' photos…');
+ const imgs=(await Promise.all(ps.map(loadImg))).filter(Boolean);
+ if(tok!==it._tok)return;
+ let url=ps[0];
+ try{if(imgs.length>1){const a=aspectOf(it);url=compose(imgs,it.mLayout||'auto',a,it.mClean!==false);it._pa=a}else if(imgs.length===1)url=ps[0]}catch(e){url=ps[0]}
+ it.photo=url;it._pm=url;status(ps.length+' photos merged into one frame');
+}
+function refresh(){const bx=$q('#items'),st=bx?bx.scrollTop:0;list();if(bx)bx.scrollTop=st}
+
+async function addFiles(i,files){
+ const it=items[i];if(!it)return;const cur=gp(it),room=MAXP-cur.length;
+ if(room<=0){alert('A frame can hold up to '+MAXP+' photos.');return}
+ const fs=[...files].filter(f=>/^image\//.test(f.type)).slice(0,room);if(!fs.length)return;
+ status('Loading photos…');const ds=[];for(const f of fs){const d=await blobData(f);if(d)ds.push(d)}
+ if(!ds.length)return;it.photos=cur.concat(ds);it._sel=[];it.padj=true;await rebuild(it);refresh();
+}
+async function removeIdx(i,idxs){const it=items[i];if(!it)return;it.photos=gp(it).filter((_,j)=>!idxs.includes(j));it._sel=[];it.padj=true;await rebuild(it);if(!it.photos.length)status('All photos removed from this frame');refresh()}
+async function moveIdx(i,j,d){const it=items[i],ps=gp(it).slice(),k=j+d;if(k<0||k>=ps.length)return;[ps[j],ps[k]]=[ps[k],ps[j]];it.photos=ps;it._sel=[];await rebuild(it);refresh()}
+
+function panel(i,it,ps){
+ const sel=it._sel||[],opt=(arr,v)=>{let g=null,o='';arr.forEach(([k,t,gr])=>{if(gr!==g&&g!==null)o+='</optgroup>';if(gr&&gr!==g)o+=`<optgroup label="${gr}">`;g=gr;o+=`<option value="${k}"${(v||'auto')===k?' selected':''}>${t}</option>`});return o+(g?'</optgroup>':'')};
+ const thumbs=ps.map((s,j)=>`<div class="mp-t${sel.includes(j)?' sel':''}"><img src="${s}" alt=""><input type="checkbox" data-mp-sel="${i}:${j}" ${sel.includes(j)?'checked':''} title="Tick to remove several at once"><button class="mp-x" data-mp-del="${i}:${j}" title="Remove this photo">×</button><span class="mp-n">${j+1}</span><div class="mp-mv"><button data-mp-mv="${i}:${j}:-1" title="Move earlier">◀</button><button data-mp-mv="${i}:${j}:1" title="Move later">▶</button></div></div>`).join('');
+ return `<details class="ir-det mp-det"${it.padj?' open':''} ontoggle="__mpTog(${i},this)"><summary>🖼 Photos in this frame (${ps.length}) – add, merge &amp; remove</summary><div class="mp-box">
+ ${ps.length?`<div class="mp-thumbs">${thumbs}</div>`:`<div class="mp-empty">No photos yet. Add one or more – several photos are merged into one design.</div>`}
+ <div class="mp-acts"><label class="mp-btn add">＋ Add photos<input type="file" accept="image/*" multiple hidden data-mp="${i}"></label>
+ <button class="mp-btn danger" data-mp-rmsel="${i}" ${sel.length?'':'disabled'}>Remove selected (${sel.length})</button>
+ <button class="mp-btn danger" data-mp-rmall="${i}" ${ps.length?'':'disabled'}>Remove all</button></div>
+ <div class="mp-opts"><label>Merge style<select data-mp-layout="${i}">${opt(LAYOUTS,it.mLayout)}</select></label><label>Merged image shape<select data-mp-shape="${i}">${opt(SHAPES.map(a=>[a[0],a[1],'']),it.mShape)}</select></label><label style="flex-direction:row;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" data-mp-clean="${i}" ${it.mClean!==false?'checked':''} style="width:18px;height:18px;padding:0;margin:0"> Remove plain white photo background</label></div>
+ <div class="mp-hint">Up to ${MAXP} photos per frame. Tick the boxes to remove two or more at once, or press × to remove just one. “Showcase” styles keep every product whole (no cropping); “collage” styles crop photos to fill. The merged image always fits inside the flyer frame; use “Image fit / zoom” below to fine-tune.</div></div></details>`}
+
+function decorate(){
+ [...document.querySelectorAll('#items .ir')].forEach((row,i)=>{const it=items[i];if(!it)return;const ps=gp(it),lab=row.querySelector('label.b2');
+  if(lab){if(lab.firstChild&&lab.firstChild.nodeType===3)lab.firstChild.nodeValue=ps.length>1?`Photos (${ps.length})`:ps.length?'Photo ✓':'Photo';const inp=lab.querySelector('input[type=file]');if(inp){inp.multiple=true;inp.dataset.mp=i;lab.title='Add one or more photos to this frame'}}
+  const det=row.nextElementSibling;if(det)det.insertAdjacentHTML('beforebegin',panel(i,it,ps))});
+}
+/* keep merged images matched to the flyer size (landscape / portrait / half page) */
+let syncing=false;
+async function syncAspect(){if(syncing)return;syncing=true;try{let ch=false;for(const it of items){if(gp(it).length>1&&it._pa!==undefined&&Math.abs(it._pa-aspectOf(it))>.001){it.photos=gp(it);await rebuild(it);ch=true}}if(ch)render()}finally{syncing=false}}
+
+const _list=list;list=function(){_list.apply(this,arguments);decorate();syncAspect()};
+const sz=$q('#size');if(sz)sz.addEventListener('change',syncAspect);
+
+window.__mpTog=(i,el)=>{if(items[i])items[i].padj=el.open};
+const box=$q('#items');
+/* our file inputs: stop the old single-photo handler, then add every chosen photo */
+box.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.mp!==undefined){e.stopPropagation();const i=+t.dataset.mp,fl=[...t.files];t.value='';addFiles(i,fl)}},true);
+box.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};
+ if(d.mpSel!==undefined){const[i,j]=d.mpSel.split(':').map(Number),it=items[i];it._sel=(it._sel||[]).filter(k=>k!==j);if(t.checked)it._sel.push(j);t.closest('.mp-t').classList.toggle('sel',t.checked);
+  const b=t.closest('.mp-box').querySelector('[data-mp-rmsel]');b.textContent='Remove selected ('+it._sel.length+')';b.disabled=!it._sel.length}
+ else if(d.mpLayout!==undefined){const it=items[+d.mpLayout];it.mLayout=t.value;it.photos=gp(it);rebuild(it).then(refresh)}
+ else if(d.mpClean!==undefined){const it=items[+d.mpClean];it.mClean=t.checked;it.photos=gp(it);rebuild(it).then(refresh)}
+ else if(d.mpShape!==undefined){const it=items[+d.mpShape];it.mShape=t.value;it.photos=gp(it);rebuild(it).then(refresh)}});
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.mpDel!==undefined){const[i,j]=d.mpDel.split(':').map(Number);removeIdx(i,[j])}
+ else if(d.mpMv!==undefined){const[i,j,k]=d.mpMv.split(':').map(Number);moveIdx(i,j,k)}
+ else if(d.mpRmsel!==undefined){const i=+d.mpRmsel;removeIdx(i,(items[i]._sel||[]).slice())}
+ else if(d.mpRmall!==undefined){const i=+d.mpRmall;removeIdx(i,gp(items[i]).map((_,j)=>j))}});
+try{list()}catch(e){}
+})();
+</script>
+
