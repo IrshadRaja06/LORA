@@ -1028,7 +1028,7 @@ return`<div class="p mk" style="width:${w}mm;height:${h}mm">${ph}<div class="mo"
 function pVs(it,T,w,h,half){const[a,b]=split(it.price);let nm=E(it.name).toUpperCase();if(it.u)nm+=' '+E(it.u).toUpperCase();
 if(half)return`<div class="p hf" style="width:${w}mm;height:${h}mm"><div class="gh"><span data-fit="${h*.1}" data-nh="1">${E(($('#store').value||'Al Madina Express Hypermarket').trim()).toUpperCase()}</span>${(bd=>bd?`<i>${bd}</i>`:'')(E(($('#badge')?$('#badge').value:'SPECIAL PRICE').trim()).toUpperCase())}</div><div class="hn" data-fit="${w*.075}">${nm}</div><div class="hp"><b class="ag" style="font-size:${w*.045}mm">AED</b><span class="pr" data-fit="${h*.66}" data-nh="1"><span>${a}${b}</span></span></div></div>`;
 return`<div class="p vs" style="width:${w}mm;height:${h}mm"><img class="bn" src="${BN}" style="height:34%"><div class="hd" style="font-size:${w*.08}mm">${E($('#head').value||'Value Saver')}</div><div class="pill" style="top:35%;height:38%"><b class="ag" style="font-size:${w*.05}mm">AED</b><span class="pr" data-fit="${h*.56}" data-nh="1"><span>${a}${b}</span></span></div><div class="nm" style="top:75%;bottom:3%" data-fit="${w*.14}">${nm}</div></div>`}
-const poster=(it,k,w,h,z)=>{const html=TPL[k].d==='m'?((window.mktDesign&&$('#dsn')&&$('#dsn').value!=='classic')?mktDesign(it,k,w,h,$('#dsn').value):pMkt(it,TPL[k],w,h)):pVs(it,TPL[k],w,h,z==='half'||z==='third');const vars=`--flyer-fit:${it.photoFit||'contain'};--flyer-zoom:${(Number(it.photoZoom)||100)/100};--flyer-x:${it.photoX??50}%;--flyer-y:${it.photoY??50}%;`;return html.replace('style="width:',`style="${vars}width:`)};
+const poster=(it,k,w,h,z)=>{const html=TPL[k].d==='m'?((window.mktDesign&&$('#dsn')&&$('#dsn').value!=='classic')?mktDesign(it,k,w,h,$('#dsn').value):pMkt(it,TPL[k],w,h)):pVs(it,TPL[k],w,h,z==='half'||z==='third');const vars=`--flyer-fit:${it.photoFit||'contain'};--flyer-zoom:${(Number(it.photoZoom)||100)/100};--flyer-x:${it.photoX??50}%;--flyer-y:${it.photoY??50}%;--ks:${it.tagScale??100};--kn:${it.nameScale??100};--kp:${it.priceScale??100};--kb:${it.boxPad??0};`;return html.replace('style="width:',`style="${vars}width:`)};
 function fit(r){
  const nameSelector='.t-n,.hn,.nm,.poster-name,.poster-desc,.bt';
  // Size prices/labels FIRST so the flexible name box knows its real height.
@@ -1651,4 +1651,45 @@ hr{border-color:var(--line)!important}h2,h3,h4{color:#eaf6ff!important}table{bor
 </style>
 <script>
 (()=>{const mark=document.querySelector('header .logo');if(mark){mark.setAttribute('role','img');mark.setAttribute('aria-label','LORA animated L emblem');mark.title='LORA — Next Generation Assistant'}document.title='LORA | Next-Gen AI Workspace';})();
+</script>
+<script id="loraAdjust">
+(()=>{
+const MM=96/25.4,V=(p,k,d)=>{const v=parseFloat(p.style.getPropertyValue(k));return isFinite(v)?v:d};
+const fs=e=>parseFloat(e.style.fontSize)||parseFloat(getComputedStyle(e).fontSize)/MM,setfs=(e,v)=>{e.style.fontSize=v+'mm'};
+/* apply the per-item size sliders (tag / name / price) after the normal auto-fit */
+function scaleAll(p){
+ const kt=V(p,'--ks',100)/100,kn=V(p,'--kn',100)/100,kp=V(p,'--kp',100)/100;
+ p.querySelectorAll('.t-k,.gh i').forEach(e=>{if(!e.dataset.b0)e.dataset.b0=fs(e);let s=+e.dataset.b0*kt,n=0;setfs(e,s);
+  const pa=e.parentElement;while(kt>1&&pa&&e.offsetWidth>pa.clientWidth&&n++<60&&s>1.5){s*=.96;setfs(e,s)}});
+ if(kn!==1)p.querySelectorAll('.t-n,.hn,.nm,.bt').forEach(e=>setfs(e,fs(e)*kn));
+ p.querySelectorAll('.lpb .pw,.lpp .pw,.pr[data-fit]').forEach(e=>{
+  if(e.dataset.ps){setfs(e,+e.dataset.ps);return}
+  const pw=e.matches('.pw'),box=pw?e.parentElement:e,over=()=>pw?e.offsetWidth>box.clientWidth*.95:e.scrollWidth>e.clientWidth+1;
+  let s=fs(e)*kp,n=0;setfs(e,s);while(kp>1&&over()&&n++<80&&s>2){s*=.97;setfs(e,s)}e.dataset.ps=s})}
+/* shrink the black price box to the price and give the saved space to the image / name */
+function hugPill(p){const b=p.querySelector('.pill');if(!b||p.dataset.hug||!b.clientHeight)return false;p.dataset.hug='1';
+ const t=b.querySelector('.pr span')||b.querySelector('.pr'),pad=Math.max(0,Math.min(100,V(p,'--kb',0)))/100,o=parseFloat(b.style.height),
+  hugH=o*Math.min(1,(t.offsetHeight/b.clientHeight)*1.15),nh=hugH+(o-hugH)*pad,S=o-nh;if(S<.5)return false;
+ const nm=p.querySelector('.nm');b.style.height=nh+'%';if(nm)nm.style.top=(parseFloat(nm.style.top)-S)+'%';return true}
+function hug(p){
+ const b=p.querySelector('.lpb');if(!b||p.dataset.hug||!b.clientHeight)return false;p.dataset.hug='1';
+ const w=b.querySelector('.pw'),pad=Math.max(0,Math.min(100,V(p,'--kb',0)))/100,o=parseFloat(b.style.height),
+  hugH=o*Math.min(1,(w.offsetHeight/b.clientHeight)/.84),nh=hugH+(o-hugH)*pad,S=o-nh;if(S<.5)return false;
+ const land=parseFloat(p.style.width)>parseFloat(p.style.height),ph=p.querySelector('.cdw'),tg=p.querySelector('.lt'),nm=p.querySelector('.ln2'),
+  mv=(e,dt,dh)=>{if(!e)return;e.style.top=(parseFloat(e.style.top)+dt)+'mm';if(dh){e.style.height=(parseFloat(e.style.height)+dh)+'mm';const t=e.querySelector('.t-n');if(t&&t.style.height)t.style.height=(parseFloat(t.style.height)+dh)+'mm'}};
+ b.style.top=(parseFloat(b.style.top)+S)+'mm';b.style.height=nh+'mm';
+ if(land)mv(nm,0,S);else{const a=S*.6;if(ph)ph.style.height=(parseFloat(ph.style.height)+a)+'mm';mv(tg,a,0);mv(nm,a,S-a)}
+ return true}
+const _f=fit;
+fit=function(r){_f(r);const ps=[...r.querySelectorAll('.p')];ps.forEach(scaleAll);let mv=false;ps.forEach(p=>{if(hug(p)||hugPill(p))mv=true});if(mv){_f(r);ps.forEach(scaleAll)}};
+/* extra sliders in each item's adjust panel */
+const DEF={tagScale:100,nameScale:100,priceScale:100,boxPad:0},_list=list;
+list=function(){_list();document.querySelectorAll('#items .ir-adjust').forEach((box,i)=>{const it=items[i];if(!it||box.querySelector('[data-k=priceScale]'))return;
+ const S=(k,l,mn,mx)=>`<label>${l} <span class="adj-value">${it[k]??DEF[k]}%</span><input type="range" min="${mn}" max="${mx}" step="1" value="${it[k]??DEF[k]}" data-i="${i}" data-k="${k}"></label>`;
+ box.insertAdjacentHTML('afterbegin',S('priceScale','Price size',40,250)+S('nameScale','Product name size',40,250)+S('tagScale','Special price tag size',40,250)+S('boxPad','Black box padding (0% = tight)',0,100));
+ const z=box.querySelector('[data-k=photoZoom]');if(z){z.min=40;z.max=300;const l=z.closest('label');if(l&&l.firstChild)l.firstChild.nodeValue='Image size '}
+ const d=box.closest('details'),s=d&&d.querySelector('summary');if(s)s.innerHTML='⚙ Adjust size: image · name · price · tag'});};
+$('#items').addEventListener('click',e=>{const r=e.target.dataset.reset;if(r!==undefined&&items[+r])Object.assign(items[+r],DEF)},true);
+list();
+})();
 </script>
