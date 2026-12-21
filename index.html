@@ -805,8 +805,8 @@ label.keep{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13p
 <div class="g"><div><label>Product column</label><select id="nc"></select></div><div><label>Price column</label><select id="pc"></select></div><div><label>Unit column (optional)</label><select id="uc"></select></div><div><label>Image column (optional – link)</label><select id="ic"></select></div></div>
 <button class="a" id="load">Load from file</button><button class="a s" id="bulkBtn">📁 Bulk photos</button><input type="file" id="bulkPh" accept="image/*" multiple hidden><button class="a s" id="add">+ Add item</button><button class="a s" id="selAll">Select all</button><button class="a s" id="selNone">Unselect all</button><button class="a s" id="clr">Clear all</button><label class="keep"><input type="checkbox" id="keepOld"> Keep current items when I load a new file (add to list)</label><span class="mu" id="xs"></span>
 <div id="items"></div><p class="mu" style="font-size:12px">Butchery / Fish / Veg boards look best with a product photo — use “Photo” on each row, or “📁 Bulk photos” to add many at once (name each file like the product, e.g. Tomato.jpg or Red Onion.png). Leave Unit blank to use the department default (/KG, /500GM).</p></div></div>
-<div class="tool hidden" id="stOut" style="margin-top:16px"><button class="a" id="prt" style="margin-top:0">⚡ Fast Print</button><button class="a s" id="prt2" style="margin-top:0">Print (safe image mode)</button><button class="a s" id="jpg" style="margin-top:0">Download JPG (one per item)</button><button class="a s" id="pdf" style="margin-top:0">Download PDF</button><span class="mu" id="cnt"></span>
-<p class="mu" style="font-size:12px">Fast Print sends the flyers straight to the printer (instant). If your printer shows errors or odd text, use Print (safe image mode). In the print window choose Actual size / 100% and margins None. On phones and tablets use Download PDF.</p><div class="pv"><div id="sheets"></div></div></div></section>
+<div class="tool hidden" id="stOut" style="margin-top:16px"><button class="a" id="prt" style="margin-top:0">🖨️ Print</button><button class="a s" id="jpg" style="margin-top:0">Download JPG (one per item)</button><button class="a s" id="pdf" style="margin-top:0">Download PDF</button><span class="mu" id="cnt"></span>
+<p class="mu" style="font-size:12px">Print converts each flyer to a flat image first, so it prints the same on every printer. In the print window choose Actual size / 100% and margins None. On phones and tablets use Download PDF.</p><div class="pv"><div id="sheets"></div></div></div></section>
 
 
 <section id="waste" class="hidden"><div class="tool" style="max-width:1100px"><h2>Veg &amp; Fruit Wastage Analysis</h2><p class="muted">Upload the daily wastage sheets as PDF, Excel or CSV (one or many files; text PDFs are read directly, scanned/photo PDFs are not). Pick the columns, then get the same report as before: total wastage, quantity of each item, high-wastage items, daily trend, and wastage vs sales.</p>
@@ -1275,7 +1275,6 @@ window.toggleQuickAccessEditor=()=>document.getElementById('quickAccessEditor').
 })();
 </script>
 
-</script>
 <script>
 function readSheet(file,cb){if(!file)return alert('Please select a file.');let reader=new FileReader();reader.onload=e=>{try{let wb=XLSX.read(e.target.result,{type:'array',cellDates:true});let rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});cb(rows)}catch(err){alert('Could not read file. Check Excel/CSV format.')}};reader.readAsArrayBuffer(file)}
 async function analyseStock(){
@@ -1623,7 +1622,7 @@ $("bsReset").onclick=()=>{$("bsPay").value="";$("bsItems").value="";$("bsRes").c
   const done=()=>{document.body.classList.remove('psprint');r.innerHTML='';st.remove()};
   addEventListener('afterprint',done,{once:true});print();setTimeout(done,600000);
  }
- $('#prt').onclick=printFast;$('#prt2').onclick=doPrint;
+ $('#prt').onclick=doPrint;
 })();
 </script>
 </body></html>
