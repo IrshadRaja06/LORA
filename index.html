@@ -1906,3 +1906,61 @@ try{list()}catch(e){}
 })();
 </script>
 
+<style id="lora-flyer-bg">
+.bg-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bg-row button{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.bg-row button[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:2px}
+.bg-row button[data-bg=""]{width:auto;border-radius:16px;padding:0 12px;background:var(--panel2);color:var(--text);font-weight:700}
+#stWork .bg-row input{width:48px;height:34px;padding:2px;cursor:pointer}
+/* flyer background chosen: show it behind everything that carries text */
+.p.ubg.ubg{background:var(--ub)!important}
+.p.ubg.ubg::before,.p.ubg.ubg .bgt,.p.ubg.ubg .st2{display:none!important}
+.p.ubg.ubg :is(.pn,.pl,.pp,.lpb,.lpp,.pill,.pill .ag,.band,.bottom){background:transparent!important;box-shadow:none!important;outline:0!important}
+.p.ubg.ubg :is(.pl,.pp,.lpb,.pill){border:.8mm solid var(--uf)!important}
+.p.ubg.ubg .lpp{border:.8mm solid var(--uf)!important;border-radius:3mm}
+/* full-page Value Saver: only the banner and the AED strip change */
+.p.vs.vsx .pill .ag{background:var(--ub)!important;color:var(--uf)!important}
+.p.vs.vsx .hd{color:var(--uf)!important}
+/* top header: Value Saver title and store-name bar */
+.p.ubg.ubg .gh{background:var(--us)!important}
+.p.ubg.ubg :is(.hd,.gh span){color:var(--usf)!important}
+/* name, price, AED and unit take the contrast colour */
+.p.ubg.ubg :is(.t-n,.hn,.nm,.bt,.t-p,.t-a,.t-u,.pw,.pr,.ag),
+.p.ubg.ubg :is(.t-n,.bt,.pw,.pr) *{color:var(--uf)!important;text-shadow:none!important}
+</style>
+<script id="lora-flyer-bg-js">
+(()=>{
+const KEY='lora-flyer-bg',COLORS={'#ffffff':'White','#000000':'Black','#e30613':'Red','#ffe600':'Yellow','#0f8a3c':'Green','#0a3d91':'Blue','#f57c00':'Orange','#5b1a8b':'Purple'};
+let bg='';try{bg=localStorage.getItem(KEY)||''}catch(e){}
+/* black or white, white on darker colours, black on light ones */
+const contrast=h=>{const[r,g,b]=[1,3,5].map(i=>{const v=parseInt(h.substr(i,2),16)/255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)});const L=.2126*r+.7152*g+.0722*b;return 1.05/(L+.05)>=4?'#ffffff':'#000000'};
+/* header shade: a slightly different tone of the chosen colour, so the wave stays visible */
+const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const shade=h=>{const c=rgb(h),dim=Math.max(...c)<60,to=dim?255:0,k=dim?.18:contrast(h)==='#ffffff'?.3:.12;return'#'+c.map(v=>Math.round(v+(to-v)*k).toString(16).padStart(2,'0')).join('')};
+/* The Value Saver banner is a picture, so it is redrawn pixel by pixel in the new colours */
+const src=new Image,cache={};
+function banner(c,keepWhite){if(!c||!src.complete||!src.naturalWidth)return BN;const key=c+(keepWhite?'w':'');if(cache[key])return cache[key];
+ const W=src.naturalWidth,H=src.naturalHeight,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');x.drawImage(src,0,0);
+ const d=x.getImageData(0,0,W,H),p=d.data,wave=new Uint8Array(W*H),st=[];
+ const add=q=>{if(!wave[q]&&p[q*4+1]>20){wave[q]=1;st.push(q)}};
+ for(let i=0;i<W;i++)add((H-1)*W+i);
+ while(st.length){const q=st.pop(),i=q%W;if(i>0)add(q-1);if(i<W-1)add(q+1);if(q>=W)add(q-W);if(q<W*(H-1))add(q+W)}
+ const head=keepWhite?c:shade(c),top=rgb(head),low=rgb(keepWhite?'#ffffff':c),logo=rgb(contrast(head));
+ for(let q=0;q<W*H;q++){const t=Math.min(1,p[q*4+1]/250),to=wave[q]?low:logo;for(let j=0;j<3;j++)p[q*4+j]=top[j]+(to[j]-top[j])*t}
+ x.putImageData(d,0,0);return cache[key]=cv.toDataURL('image/png')}
+const paint=root=>root.querySelectorAll('.p').forEach(p=>{const full=p.classList.contains('vs');p.classList.toggle('ubg',!!bg&&!full);p.classList.toggle('vsx',!!bg&&full);
+ if(bg){const sh=shade(bg);p.style.setProperty('--ub',bg);p.style.setProperty('--uf',contrast(bg));p.style.setProperty('--us',sh);p.style.setProperty('--usf',contrast(sh))}
+ const im=p.querySelector('img.bn');if(im)im.src=banner(bg,full)});
+src.onload=()=>render();src.src=BN;
+const prevFit=fit;fit=function(r){prevFit(r);paint(r)};
+const box=document.createElement('div');box.style.gridColumn='1/-1';
+box.innerHTML='<label>Flyer background colour (on full-page Value Saver, only the banner and AED strip change)</label><div class="bg-row"><button type="button" data-bg="">Original</button>'+Object.entries(COLORS).map(([c,n])=>`<button type="button" data-bg="${c}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join('')+'<input type="color" title="Any other colour" aria-label="Custom background colour"></div>';
+document.querySelector('#stWork .st-controls').appendChild(box);
+const pick=box.querySelector('input');
+const mark=()=>{box.querySelectorAll('[data-bg]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bg===bg)));pick.value=bg||'#ffffff'};
+const set=c=>{bg=c;try{localStorage.setItem(KEY,c)}catch(e){}mark();paint(document.getElementById('sheets'))};
+box.addEventListener('click',e=>{const c=e.target.dataset.bg;if(c!==undefined)set(c)});
+pick.addEventListener('input',()=>set(pick.value));
+mark();render();
+})();
+</script>
