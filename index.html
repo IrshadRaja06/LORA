@@ -1044,7 +1044,7 @@ return`<div class="p mk" style="width:${w}mm;height:${h}mm">${ph}<div class="mo"
 function pVs(it,T,w,h,half){const[a,b]=split(it.price);let nm=E(it.name).toUpperCase();if(it.u)nm+=' '+E(it.u).toUpperCase();
 if(half)return`<div class="p hf" style="width:${w}mm;height:${h}mm"><div class="gh"><span data-fit="${h*.1}" data-nh="1">${E(($('#store').value||'Al Madina Express Hypermarket').trim()).toUpperCase()}</span>${(bd=>bd?`<i>${bd}</i>`:'')(E(($('#badge')?$('#badge').value:'SPECIAL PRICE').trim()).toUpperCase())}</div><div class="hn" data-fit="${w*.075}">${nm}</div><div class="hp"><b class="ag" style="font-size:${w*.045}mm">AED</b><span class="pr" data-fit="${h*.66}" data-nh="1"><span>${a}${b}</span></span></div></div>`;
 return`<div class="p vs" style="width:${w}mm;height:${h}mm"><img class="bn" src="${BN}" style="height:34%"><div class="hd" style="font-size:${w*.08}mm">${E($('#head').value||'Value Saver')}</div><div class="pill" style="top:35%;height:38%"><b class="ag" style="font-size:${w*.05}mm">AED</b><span class="pr" data-fit="${h*.56}" data-nh="1"><span>${a}${b}</span></span></div><div class="nm" style="top:75%;bottom:3%" data-fit="${w*.14}">${nm}</div></div>`}
-const poster=(it,k,w,h,z)=>{const html=TPL[k].d==='m'?((window.mktDesign&&$('#dsn')&&$('#dsn').value!=='classic')?mktDesign(it,k,w,h,$('#dsn').value):pMkt(it,TPL[k],w,h)):pVs(it,TPL[k],w,h,z==='half'||z==='third');const vars=`--flyer-fit:${it.photoFit||'contain'};--flyer-zoom:${(Number(it.photoZoom)||100)/100};--flyer-x:${it.photoX??50}%;--flyer-y:${it.photoY??50}%;--ks:${it.tagScale??100};--kn:${it.nameScale??100};--kp:${it.priceScale??100};--kb:${it.boxPad??0};`;return html.replace('style="width:',`style="${vars}width:`)};
+const poster=(it,k,w,h,z)=>{const html=(TPL[k].d==='m'||($('#dsn')&&$('#dsn').value&&$('#dsn').value!=='classic'))?((window.mktDesign&&$('#dsn')&&$('#dsn').value!=='classic')?mktDesign(it,k,w,h,$('#dsn').value):pMkt(it,TPL[k],w,h)):pVs(it,TPL[k],w,h,z==='half'||z==='third');const vars=`--flyer-fit:${it.photoFit||'contain'};--flyer-zoom:${(Number(it.photoZoom)||100)/100};--flyer-x:${it.photoX??50}%;--flyer-y:${it.photoY??50}%;--ks:${it.tagScale??100};--kn:${it.nameScale??100};--kp:${it.priceScale??100};--kb:${it.boxPad??0};`;return html.replace('style="width:',`style="${vars}width:`)};
 function fit(r){
  const nameSelector='.t-n,.hn,.nm,.poster-name,.poster-desc,.bt';
  // Size prices/labels FIRST so the flexible name box knows its real height.
@@ -1077,7 +1077,7 @@ function fit(r){
 const chosen=()=>items.filter(i=>i.on&&i.name.trim());
 function build(){const k=$('#tpl').value,z=$('#size').value,[w,h,n]=SZ[z],c=chosen().flatMap(x=>Array(Math.min(200,Math.max(1,Math.floor(Number(x.copies)||1)))).fill(x));let o='';for(let i=0;i<c.length;i+=n)o+=`<div class="sh${n>1?' h':''}" style="width:${n>1?210:w}mm;height:${n>1?297:h}mm">${c.slice(i,i+n).map(x=>poster(x,k,w,h,z)).join('')}</div>`;return o}
 function zoomVal(){const z=$('#zoom').value;if(z!=='fit')return z;const pv=$('#studio .pv'),sh=$('#sheets .sh');if(!pv||!sh)return .55;const px=parseFloat(sh.style.width)*96/25.4,av=pv.clientWidth-28;return av>0?Math.min(1,av/px):.55}
-function render(){if($('#studio').classList.contains('hidden'))return;$('#hw').style.display=$('#tpl').value==='vs'?'':'none';{const multi=['half','third'].includes($('#size').value);$('#sw').style.display=multi?'':'none';$('#bw').style.display=(multi||$('#tpl').value!=='vs')?'':'none'}$('#cnt').textContent=chosen().length+' item(s) selected'+(items.length>chosen().length?' (of '+items.length+')':'');$('#sheets').innerHTML=build()||'<p style="color:#555;padding:20px">Add items or upload an Excel file to see the preview.</p>';$('#sheets').style.zoom=zoomVal();fit($('#sheets'))}
+function render(){if($('#studio').classList.contains('hidden'))return;$('#hw').style.display=$('#tpl').value==='vs'?'':'none';{const multi=['half','third'].includes($('#size').value);$('#sw').style.display=multi?'':'none';$('#bw').style.display=(multi||$('#tpl').value!=='vs'||($('#dsn')&&$('#dsn').value!=='classic'))?'':'none'}$('#cnt').textContent=chosen().length+' item(s) selected'+(items.length>chosen().length?' (of '+items.length+')':'');$('#sheets').innerHTML=build()||'<p style="color:#555;padding:20px">Add items or upload an Excel file to see the preview.</p>';$('#sheets').style.zoom=zoomVal();fit($('#sheets'))}
 const later=()=>{clearTimeout(tm);tm=setTimeout(render,250)};
 function tplChange(){const T=TPL[$('#tpl').value],cur=$('#size').value;$('#size').innerHTML=T.z.map(z=>`<option value="${z}">${SZ[z][3]}</option>`).join('');if(T.z.includes(cur))$('#size').value=cur;list()}
 function list(){const d=dUnit(TPL[$('#tpl').value])||'unit';$('#items').innerHTML=items.map((it,i)=>`<div class="ir"><input type="checkbox" data-i="${i}" data-k="on" ${it.on?'checked':''}><input data-i="${i}" data-k="name" value="${E(it.name)}" placeholder="Product"><input data-i="${i}" data-k="price" value="${E(it.price)}" placeholder="0.00"><input data-i="${i}" data-k="u" value="${E(it.u)}" placeholder="${E(d)}"><label class="b2">${it.photo?'Photo ✓':'Photo'}<input type="file" accept="image/*" data-i="${i}" data-k="photo" hidden></label><button class="x" data-del="${i}">×</button></div><div class="cp"><label>Copies <input type="number" min="1" max="200" step="1" inputmode="numeric" data-i="${i}" data-k="copies" value="${E(it.copies??1)}"></label></div><details class="ir-det"${it.adj?' open':''} ontoggle="items[${i}].adj=this.open"><summary>⚙ Tag text &amp; photo adjust</summary><div class="ir-adjust"><label>Tag text (this item only)<input data-i="${i}" data-k="tag" value="${E(it.tag||'')}" placeholder="uses the global tag"></label><label>Image fit<select data-i="${i}" data-k="photoFit"><option value="contain" ${(it.photoFit||'contain')==='contain'?'selected':''}>Fit full image (no cutting)</option><option value="cover" ${it.photoFit==='cover'?'selected':''}>Fill frame (may crop)</option><option value="fill" ${it.photoFit==='fill'?'selected':''}>Stretch to frame</option></select></label><label>Image zoom <span class="adj-value">${it.photoZoom??100}%</span><input type="range" min="70" max="180" step="1" value="${it.photoZoom??100}" data-i="${i}" data-k="photoZoom"></label><label>Move image left / right <span class="adj-value">${it.photoX??50}%</span><input type="range" min="0" max="100" step="1" value="${it.photoX??50}" data-i="${i}" data-k="photoX"></label><label>Move image up / down <span class="adj-value">${it.photoY??50}%</span><input type="range" min="0" max="100" step="1" value="${it.photoY??50}" data-i="${i}" data-k="photoY"></label></div></details>`).join('');render()}
@@ -1459,7 +1459,7 @@ g('wsort').onchange=()=>{if(g('wrep').innerHTML)g('wgo').onclick()};
 })();
 </script>
 <script>(()=>{
-const CAT={butch:{k:'FRESH',e:'🥩',c:'#e30613',d:'#6b0008',g:'#ff4d57'},fish:{k:'FRESH',e:'🐟',c:'#0b78b8',d:'#04324f',g:'#35c2ff'},veg:{k:'FRESH',e:'🥦',c:'#17a34a',d:'#064e22',g:'#4dff88'},nonfood:{k:'OFFER',e:'🛒',c:'#7c3aed',d:'#2e1065',g:'#c4a1ff'}};
+const CAT={vs:{k:'VALUE SAVER',e:'🏷️',c:'#e30613',d:'#6b0008',g:'#ff5a5f'},butch:{k:'FRESH',e:'🥩',c:'#e30613',d:'#6b0008',g:'#ff4d57'},fish:{k:'FRESH',e:'🐟',c:'#0b78b8',d:'#04324f',g:'#35c2ff'},veg:{k:'FRESH',e:'🥦',c:'#17a34a',d:'#064e22',g:'#4dff88'},nonfood:{k:'OFFER',e:'🛒',c:'#7c3aed',d:'#2e1065',g:'#c4a1ff'}};
 const DS={clean:'1 · Clean Modern',editorial:'2 · Premium Editorial',freshmarket:'3 · Fresh Market Pro',luxe:'4 · Minimal Luxe',split:'2 · Modern Split',cleandark:'3 · Clean Dark',cleantint:'4 · Clean Tint',splitrev:'5 · Split Reverse',splitdiag:'6 · Split White',splitcircle:'7 · Split Circle',of1:'6 · Offer · Green Classic',of2:'7 · Offer · Dark Red',of3:'8 · Offer · Emerald',of4:'9 · Offer · Maroon Gold',of5:'10 · Offer · Cream Clean',of6:'11 · Offer · Navy',of7:'12 · Offer · Market Orange',of8:'13 · Offer · Forest'};
 const star=(n,a,b)=>'polygon('+Array.from({length:n*2},(_,i)=>{const r=i%2?a:b,t=Math.PI*i/n;return(50+r*Math.sin(t)).toFixed(1)+'% '+(50-r*Math.cos(t)).toFixed(1)+'%'}).join(',')+')';
 const ST=star(14,38,50);
@@ -1518,9 +1518,9 @@ window.mktDesign=function(it,k,w,h,dsn){
 const st=document.createElement('style');st.textContent=document.getElementById('mpCss').textContent;
 const dsw=document.getElementById('dsn');let dsDept=null,dsOther=null;
 /* All fresh-food departments share the same professional design collection */
-function fillDS(){const k=document.getElementById('tpl').value;if(k===dsDept)return;dsDept=k;const marketKeys=['clean','split','cleandark','cleantint','splitrev','splitdiag'];const offerKeys=['of1','of2','of3','of4','of5','of6','of7','of8'];const keys=marketKeys;dsw.innerHTML=keys.map(v=>`<option value="${v}">${DS[v]}</option>`).join('');dsw.value=dsOther&&keys.includes(dsOther)?dsOther:'clean'}
-dsw.onchange=()=>{dsOther=dsw.value;render()};
-const _r=render;render=function(){fillDS();document.getElementById('dsw').style.display=document.getElementById('tpl').value==='vs'?'none':'';_r()};
+function fillDS(){const k=document.getElementById('tpl').value;if(k===dsDept)return;dsDept=k;const marketKeys=['clean','split','cleandark','cleantint','splitrev','splitdiag'];const offerKeys=['of1','of2','of3','of4','of5','of6','of7','of8'];const keys=k==='vs'?['classic',...marketKeys]:marketKeys;dsw.innerHTML=keys.map(v=>`<option value="${v}">${DS[v]}</option>`).join('');dsw.options[0].value==='classic'&&(dsw.options[0].text='Value Saver (original)');dsw.value=k==='vs'?'classic':dsOther&&keys.includes(dsOther)?dsOther:'clean'}
+dsw.onchange=()=>{if(dsw.value!=='classic')dsOther=dsw.value;render()};
+const _r=render;render=function(){fillDS();document.getElementById('dsw').style.display='';_r()};
 fillDS();
 })();
 </script>
@@ -2105,10 +2105,10 @@ function banner(c,keepWhite){if(!c||!src.complete||!src.naturalWidth)return BN;c
  const head=keepWhite?c:shade(c),top=rgb(head),low=rgb(keepWhite?'#ffffff':c),logo=rgb(contrast(head));
  for(let q=0;q<W*H;q++){const t=Math.min(1,p[q*4+1]/250),to=wave[q]?low:logo;for(let j=0;j<3;j++)p[q*4+j]=top[j]+(to[j]-top[j])*t}
  x.putImageData(d,0,0);return cache[key]=cv.toDataURL('image/png')}
-const paint=root=>root.querySelectorAll('.p').forEach(p=>{const full=p.classList.contains('vs');p.classList.toggle('ubg',!!bg&&!full);p.classList.toggle('vsx',!!bg&&full);
+const paint=root=>root.querySelectorAll('.p').forEach(p=>{const full=p.classList.contains('vs');p.classList.toggle('ubg',!!bg&&!full&&!p.matches('.mp-clean,.mp-cleandark,.mp-cleantint,.mp-split,.mp-splitrev,.mp-splitdiag,.mp-splitcircle'));p.classList.toggle('vsx',!!bg&&full);
  if(bg){const sh=shade(bg);p.style.setProperty('--ub',bg);p.style.setProperty('--uf',contrast(bg));p.style.setProperty('--us',sh);p.style.setProperty('--usf',contrast(sh))}
- const im=p.querySelector('img.bn');if(im)im.src=banner(bg,full)});
-src.onload=()=>render();src.src=BN;
+ const im=p.querySelector('img.bn');if(im)im.src=banner(bg,full);if(window.loraMix)window.loraMix(p)});
+window.loraBanner=c=>banner(c,true);src.onload=()=>render();src.src=BN;
 const prevFit=fit;fit=function(r){prevFit(r);paint(r)};
 const box=document.createElement('div');box.style.gridColumn='1/-1';
 box.innerHTML='<label>Flyer background colour (on full-page Value Saver, only the banner and AED strip change)</label><div class="bg-row"><button type="button" data-bg="">Original</button>'+Object.entries(COLORS).map(([c,n])=>`<button type="button" data-bg="${c}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join('')+'<input type="color" title="Any other colour" aria-label="Custom background colour"></div>';
@@ -2119,5 +2119,142 @@ const set=c=>{bg=c;try{localStorage.setItem(KEY,c)}catch(e){}mark();paint(docume
 box.addEventListener('click',e=>{const c=e.target.dataset.bg;if(c!==undefined)set(c)});
 pick.addEventListener('input',()=>set(pick.value));
 mark();render();
+})();
+</script>
+
+<style id="lora-mix-css">
+/* Mixed colour themes: --A main, --B second, --C light accent, --D deep, --T pale. Each design uses them in different places. */
+.p.lfx-on{overflow:hidden}
+.p>img.lfx{position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;object-fit:fill!important;pointer-events:none;z-index:30;margin:0!important;transform:none!important}
+/* Other Items */
+.p.mx.vs .pill{background:var(--D)!important}
+.p.mx.vs .pill .ag{background:var(--A)!important;color:#fff!important}
+.p.mx.vs .hd{color:#fff!important}
+.p.mx.vs .nm{color:var(--D)!important}
+.p.mx.hf{background:linear-gradient(165deg,#fff 60%,var(--T))!important}
+.p.mx.hf .gh{background:linear-gradient(90deg,var(--A),var(--B))!important}
+.p.mx.hf .gh span{color:#fff!important}
+.p.mx.hf .gh i{background:var(--C)!important;color:var(--D)!important}
+.p.mx.hf .hn,.p.mx.hf .hp .ag{color:var(--D)!important}
+.p.mx.hf .hp .pr{color:var(--A)!important}
+/* Clean Modern */
+.p.mx.mp-clean{background:linear-gradient(160deg,#fff 55%,var(--T))!important}
+.p.mx.mp-clean::before{background:linear-gradient(135deg,var(--A) 0 7%,var(--C) 7.1% 9%,transparent 9.1%),linear-gradient(315deg,var(--B) 0 7%,var(--C) 7.1% 9%,transparent 9.1%)}
+.p.mx.mp-clean .tgw{background:var(--B)!important;color:#fff!important}
+.p.mx.mp-clean .t-n{color:var(--D)!important;--gl:var(--A)}
+.p.mx.mp-clean .cdw{box-shadow:0 0 0 .8mm var(--A),0 0 0 1.7mm var(--C),0 2mm 6mm #0004}
+.p.mx.mp-clean .lpb{background:linear-gradient(120deg,var(--A),var(--D))!important;border-color:var(--C)!important;border-bottom:2mm solid var(--B)!important}
+/* Clean Dark */
+.p.mx.mp-cleandark{background:linear-gradient(165deg,var(--D),#05070f)!important}
+.p.mx.mp-cleandark::before{opacity:.75;background:radial-gradient(circle at 92% 4%,var(--B),transparent 38%),radial-gradient(circle at 4% 96%,var(--A),transparent 40%)}
+.p.mx.mp-cleandark .tgw{background:var(--C)!important;color:var(--D)!important}
+.p.mx.mp-cleandark .t-n{color:#fff!important;--gl:var(--C)}
+.p.mx.mp-cleandark .cdw{border-color:var(--C)}
+.p.mx.mp-cleandark .lpb{background:linear-gradient(120deg,var(--B),var(--A))!important;border-color:var(--C)!important}
+/* Clean Tint */
+.p.mx.mp-cleantint{background:linear-gradient(135deg,var(--T) 0 48%,#fff 100%)!important}
+.p.mx.mp-cleantint .bgt{display:block!important;opacity:.22;background:radial-gradient(circle at 100% 0,var(--B),transparent 55%),radial-gradient(circle at 0 100%,var(--A),transparent 55%)!important}
+.p.mx.mp-cleantint::before{background:linear-gradient(225deg,var(--B) 0 6%,transparent 6.1%),linear-gradient(45deg,var(--A) 0 6%,transparent 6.1%)}
+.p.mx.mp-cleantint .tgw{background:linear-gradient(90deg,var(--A),var(--B))!important;color:#fff!important}
+.p.mx.mp-cleantint .t-n{color:var(--B)!important;--gl:var(--A)}
+.p.mx.mp-cleantint .cdw{box-shadow:0 0 0 .8mm var(--B),0 2mm 6mm #0004}
+.p.mx.mp-cleantint .lpb{background:#fff!important;border:.6mm solid var(--B)!important;border-left:2.5mm solid var(--A)!important}
+.p.mx.mp-cleantint .lpb .pw{color:var(--A);--ab:var(--B)}
+/* Modern Split */
+.p.mx.mp-split{background:var(--B)!important}
+.p.mx.mp-split .pn{background:radial-gradient(#ffffff1f 1.1px,transparent 1.6px) 0 0/3.6mm 3.6mm,linear-gradient(160deg,var(--A),var(--D))!important}
+.p.mx.mp-split .gl{background:linear-gradient(180deg,var(--C),var(--B))!important}
+.p.mx.mp-split .tgw{background:var(--C)!important;color:var(--D)!important}
+.p.mx.mp-split .pp{background:var(--C)!important;border-color:#fff}
+.p.mx.mp-split .lpp .pw{color:var(--D);--ab:var(--A)}
+/* Split Reverse */
+.p.mx.mp-splitrev{background:var(--A)!important}
+.p.mx.mp-splitrev .pn{background:radial-gradient(circle at 86% 8%,#ffffff40,transparent 42%),repeating-linear-gradient(45deg,#ffffff14 0 2mm,transparent 2mm 6mm),linear-gradient(200deg,var(--B),var(--D))!important}
+.p.mx.mp-splitrev .gl{background:linear-gradient(180deg,var(--A),var(--C))!important}
+.p.mx.mp-splitrev .tgw{background:var(--A)!important;color:#fff!important}
+.p.mx.mp-splitrev .pp{background:#fff!important;border-color:var(--C)}
+.p.mx.mp-splitrev .lpp .pw{color:var(--A);--ab:var(--D)}
+/* Split White: three-colour slant */
+.p.mx.mp-splitdiag{background:#fff!important}
+.p.mx.mp-splitdiag .st2{display:block!important;background:linear-gradient(180deg,var(--A) 0 40%,var(--B) 75%,var(--C))!important}
+.p.mx.mp-splitdiag .pn{background:radial-gradient(color-mix(in srgb,var(--B) 22%,transparent) 1.1px,transparent 1.6px) 0 0/3.6mm 3.6mm!important}
+.p.mx.mp-splitdiag .tgw{background:var(--A)!important;color:#fff!important}
+.p.mx.mp-splitdiag .t-n{color:var(--D)!important;--gl:var(--B)}
+.p.mx.mp-splitdiag .pp{background:linear-gradient(135deg,var(--B),var(--D))!important}
+.p.mx.mp-splitdiag .lpp .pw{color:#fff;--ab:var(--C)}
+/* Split Circle */
+.p.mx.mp-splitcircle{background:var(--T)!important}
+.p.mx.mp-splitcircle .pn{background:linear-gradient(160deg,var(--B),var(--A))!important}
+.p.mx.mp-splitcircle .cc{box-shadow:0 0 0 1.6mm var(--C),0 0 0 3mm var(--A),0 3mm 8mm #0006}
+.p.mx.mp-splitcircle .pp{background:var(--D)!important}
+</style>
+<script id="lora-mix-js">
+(()=>{
+/* [main, second, light accent, deep, pale] */
+const P={winterny:['#0a4fa3','#7b1fa2','#ffd54a','#071a3d','#eaf4ff'],onam:['#0b6b35','#c45a00','#ffcf33','#073b1f','#fff7df'],diwali:['#b80f5a','#5b1a8b','#ffc933','#2a0a3f','#fff0d6'],winter:['#0b62b0','#0f8b9d','#bfe9ff','#0a2a55','#e8f5ff'],
+ newyear:['#6d1fb5','#c2185b','#ffd54a','#120b33','#f3ecff'],ramadan:['#0f6b5c','#1d3f7a','#f2c14e','#08302b','#eef7ee'],
+ sunset:['#d62839','#e85d04','#ffd60a','#4a0d1f','#fff1e0'],ocean:['#0353a4','#00897b','#ffd166','#012a4a','#e6f6fb'],
+ garden:['#1b7f3b','#c75000','#ffe14d','#0b3d20','#f0f9e8'],candy:['#d6246e','#4338ca','#ffdd57','#3b0a45','#ffeef6'],
+ royal:['#7b1113','#14213d','#f4c04e','#2b0505','#fbf3e4'],fresh:['#e30613','#0f8a3c','#ffe600','#3d0003','#f4fbef']};
+const NAMES={'':'Design default colours',each:'Different mix for each design',winterny:'Winter + New Year navy + violet + gold',onam:'Onam green + saffron + gold',diwali:'Diwali magenta + purple + gold',winter:'Winter blue + teal + ice',newyear:'New Year violet + pink + gold',ramadan:'Ramadan / Eid green + navy + gold',sunset:'Sunset red + orange + yellow',ocean:'Ocean blue + teal + sand',garden:'Garden green + orange + lemon',candy:'Candy pink + indigo + yellow',royal:'Royal maroon + navy + gold',fresh:'Market red + green + yellow'};
+const EACH={vs:'fresh',clean:'fresh',cleandark:'newyear',cleantint:'ocean',split:'sunset',splitrev:'royal',splitdiag:'candy',splitcircle:'garden'};
+const FX={'':'No celebration effect',winterny:'❄️🎉 Winter + New Year celebration',onam:'🌼 Onam pookalam + marigold',diwali:'🪔 Diwali crackers + diyas',winter:'❄️ Winter snowfall',newyear:'🎉 New Year fireworks + confetti',ramadan:'🌙 Ramadan / Eid lanterns'};
+const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let mix=get('lora-mix'),fx=get('lora-fx'),amt=get('lora-fx-amt')||'1';
+/* build a mix from one picked colour */
+const hsl=h=>{const[r,g,b]=[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255),M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m;let H=0,S=0;if(d){S=d/(1-Math.abs(2*l-1));H=M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4;H*=60}return[H,S*100,l*100]};
+const col=(h,s,l)=>`hsl(${(h+360)%360} ${s}% ${l}%)`;
+const fromOne=c=>{const[h,s,l]=hsl(c),gray=s<8;if(gray)return[l>85?'#c8102e':'#222222','#c8102e','#ffd54a','#0b0b0f','#f4f4f5'];return[col(h,s,Math.min(l,40)),col(h+40,Math.max(s,60),34),col(h>30&&h<75?h-20:48,100,64),col(h,Math.min(s,80),14),col(h,70,95)]};
+function colours(p){const d=(p.className.match(/mp-(cleandark|cleantint|clean|splitrev|splitdiag|splitcircle|split)(?![a-z])/)||[])[1]||(p.matches('.vs,.hf')?'vs':'');if(!d)return;
+ const bg=get('lora-flyer-bg'),c=mix==='each'?P[EACH[d]]:mix?P[mix]:bg?fromOne(bg):fx?P[fx]:null;
+ p.classList.toggle('mx',!!c);const bn=d==='vs'&&c&&c[0][0]==='#'&&p.querySelector('img.bn');if(bn&&window.loraBanner)bn.src=window.loraBanner(c[0]);if(c)'ABCDT'.split('').forEach((k,i)=>p.style.setProperty('--'+k,c[i]))}
+/* effects are drawn as one transparent picture, so they also come out in print, PDF and JPG */
+const cache={};
+function art(type,ratio){const key=type+ratio.toFixed(3);if(cache[key])return cache[key];
+ const W=Math.round(ratio>=1?1400:1400*ratio),H=Math.round(ratio>=1?1400/ratio:1400),m=Math.min(W,H),cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const dot=(a,b,s,c)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,s,0,7);x.fill()};
+ /* random point kept near the edges, so names and prices stay readable */
+ const edge=()=>{const t=r()*m*.11,s=Math.floor(r()*4);return s===0?[r()*W,t]:s===1?[r()*W,H-t]:s===2?[t,r()*H]:[W-t,r()*H]};
+ const burst=(cx,cy,R,c,c2)=>{x.lineCap='round';for(let i=0;i<22;i++){const a=i/22*6.283+r()*.1,L=R*(.7+r()*.3),co=i%2?c:c2;x.strokeStyle=co;x.lineWidth=m*.005;x.beginPath();x.moveTo(cx+Math.cos(a)*L*.35,cy+Math.sin(a)*L*.35);x.lineTo(cx+Math.cos(a)*L*.85,cy+Math.sin(a)*L*.85);x.stroke();dot(cx+Math.cos(a)*L,cy+Math.sin(a)*L,m*.006,co)}dot(cx,cy,m*.01,c2)};
+ const crackers=()=>{burst(m*.055,m*.06,m*.085,'#ff9f1c','#e5007d');burst(W-m*.055,m*.055,m*.085,'#8338ec','#ffbe0b');burst(W-m*.015,H*.36,m*.05,'#00a896','#ff006e');burst(m*.015,H*.66,m*.05,'#ff006e','#3a86ff')};
+ const diya=(cx,cy,s)=>{const g=x.createRadialGradient(cx,cy-s*.55,0,cx,cy-s*.55,s);g.addColorStop(0,'#ffd000cc');g.addColorStop(1,'#ffd00000');dot(cx,cy-s*.55,s,g);x.fillStyle='#ff7b00';x.beginPath();x.moveTo(cx,cy-s*1.05);x.quadraticCurveTo(cx+s*.35,cy-s*.4,cx,cy-s*.15);x.quadraticCurveTo(cx-s*.35,cy-s*.4,cx,cy-s*1.05);x.fill();dot(cx,cy-s*.4,s*.13,'#fff3b0');x.fillStyle='#a63d00';x.beginPath();x.moveTo(cx-s*.8,cy-s*.15);x.quadraticCurveTo(cx,cy+s*.85,cx+s*.8,cy-s*.15);x.closePath();x.fill();x.fillStyle='#ffc300';x.fillRect(cx-s*.8,cy-s*.2,s*1.6,s*.12)};
+ const star=(a,b,s,c)=>{x.fillStyle=c;x.beginPath();for(let i=0;i<10;i++){const q=i*.628-1.571,d=i%2?s*.45:s;x.lineTo(a+Math.cos(q)*d,b+Math.sin(q)*d)}x.fill()};
+ if(type==='diwali'){crackers();for(let i=0;i<60;i++){const[a,b]=edge();star(a,b,m*(.004+r()*.008),r()>.5?'#ffb703':'#fb5607')}
+  diya(m*.065,H-m*.04,m*.045);diya(W-m*.065,H-m*.04,m*.045)}
+ if(type==='newyear'||type==='winterny'){crackers();const C=['#ff006e','#ffbe0b','#3a86ff','#8338ec','#06d6a0','#fb5607'];for(let i=0;i<170;i++){const[a,b]=edge();x.save();x.translate(a,b);x.rotate(r()*3.14);x.fillStyle=C[i%6];x.fillRect(-m*.008,-m*.003,m*.016,m*.006);x.restore()}}
+ if(type==='winter'||type==='winterny'){const flake=(a,b,s)=>{for(const[c,w]of[['#3b8fd0',m*.0065],['#fff',m*.0028]]){x.strokeStyle=c;x.lineWidth=w;x.lineCap='round';for(let i=0;i<6;i++){const q=i*1.047;x.beginPath();x.moveTo(a,b);x.lineTo(a+Math.cos(q)*s,b+Math.sin(q)*s);x.stroke();for(const d of[-.7,.7]){const u=a+Math.cos(q)*s*.6,v=b+Math.sin(q)*s*.6;x.beginPath();x.moveTo(u,v);x.lineTo(u+Math.cos(q+d)*s*.3,v+Math.sin(q+d)*s*.3);x.stroke()}}}};
+  for(let i=0;i<26;i++){const[a,b]=edge();flake(a,b,m*(.014+r()*.026))}
+  for(let i=0;i<150;i++){const e=r()<.9,[a,b]=e?edge():[r()*W,r()*H],s=m*(.0025+r()*.005);dot(a,b,s+m*.0014,'#5aa9e080');dot(a,b,s,'#fff')}
+  for(const[y,c]of[[H-m*.018,'#a9d6f5'],[H-m*.01,'#fff']]){x.fillStyle=c;x.beginPath();x.moveTo(0,H);for(let a=0;a<=W+60;a+=60)x.quadraticCurveTo(a-30,y-m*.015-r()*m*.012,a,y);x.lineTo(W,H);x.fill()}}
+ if(type==='ramadan'){const lamp=(a,len,s)=>{x.strokeStyle='#b8860b';x.lineWidth=m*.004;x.beginPath();x.moveTo(a,0);x.lineTo(a,len);x.stroke();x.fillStyle='#b8860b';x.beginPath();x.moveTo(a-s*.6,len+s*.5);x.lineTo(a,len);x.lineTo(a+s*.6,len+s*.5);x.fill();x.fillStyle='#ffd166';x.beginPath();x.moveTo(a-s*.45,len+s*.5);x.lineTo(a-s*.65,len+s*1.1);x.lineTo(a-s*.4,len+s*1.7);x.lineTo(a+s*.4,len+s*1.7);x.lineTo(a+s*.65,len+s*1.1);x.lineTo(a+s*.45,len+s*.5);x.closePath();x.fill();x.stroke();x.fillStyle='#b8860b';x.fillRect(a-s*.45,len+s*1.7,s*.9,s*.18)};
+  lamp(m*.05,m*.05,m*.04);lamp(m*.14,m*.015,m*.03);lamp(W-m*.05,m*.1,m*.04);
+  const k=document.createElement('canvas');k.width=k.height=200;const y=k.getContext('2d');y.fillStyle='#e8ac1e';y.beginPath();y.arc(100,100,90,0,7);y.fill();y.globalCompositeOperation='destination-out';y.beginPath();y.arc(135,75,80,0,7);y.fill();x.drawImage(k,W-m*.18,m*.008,m*.075,m*.075);
+  for(let i=0;i<55;i++){const[a,b]=edge();star(a,b,m*(.004+r()*.009),'#e8ac1e')}}
+ if(type==='onam'){const ring=(cx,cy,R)=>{[['#1b7f3b',1],['#ff8f00',.86],['#fff',.68],['#d50057',.54],['#ffd600',.36],['#7b1fa2',.18]].forEach(([c,f],j)=>{dot(cx,cy,R*f*.9,c);const n=26-j*3;for(let i=0;i<n;i++){const a=i/n*6.283;dot(cx+Math.cos(a)*R*f*.9,cy+Math.sin(a)*R*f*.9,R*f*.11,c)}})};
+  ring(0,H,m*.15);ring(W,H,m*.15);
+  for(let a=0,i=0;a<=W;a+=m*.028,i++){const y=m*.014+Math.abs(Math.sin(a/(m*.11)))*m*.022;dot(a,y,m*.017,i%2?'#ff8f00':'#ffd600');dot(a,y,m*.007,'#e65100')}
+  for(const a of[m*.035,W-m*.035])for(let j=0;j<9;j++)dot(a,m*.05+j*m*.028,m*.014,j%2?'#ffd600':'#ff8f00');
+  for(let i=0;i<40;i++){const[a,b]=edge();dot(a,b,m*(.003+r()*.005),r()>.5?'#ffb300':'#d50057')}}
+ return cache[key]=cv.toDataURL('image/png')}
+window.loraMix=p=>{colours(p);const old=p.querySelector(':scope>img.lfx');
+ if(!fx){if(old)old.remove();p.classList.remove('lfx-on');return}
+ const w=parseFloat(p.style.width),h=parseFloat(p.style.height);if(!(w&&h))return;
+ if(getComputedStyle(p).position==='static')p.style.position='relative';p.classList.add('lfx-on');
+ const im=old||p.appendChild(Object.assign(document.createElement('img'),{className:'lfx',alt:''}));im.style.opacity=amt;const u=art(fx,w/h);if(im.getAttribute('src')!==u)im.src=u};
+const box=document.createElement('div');box.style.gridColumn='1/-1';
+const opt=o=>Object.entries(o).map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
+box.innerHTML=`<div class="g"><div><label>Mix colour theme</label><select id="lmix">${opt(NAMES)}</select></div><div><label>Celebration effect</label><select id="lfxs">${opt(FX)}</select></div><div><label>Effect strength</label><select id="lfxa"><option value="1">Full</option><option value=".7">Medium</option><option value=".45">Light</option></select></div></div>`;
+document.querySelector('#stWork .st-controls').appendChild(box);
+const M=box.querySelector('#lmix'),F=box.querySelector('#lfxs'),A=box.querySelector('#lfxa');M.value=mix;F.value=fx;A.value=amt;
+M.onchange=()=>{mix=M.value;put('lora-mix',mix);
+ /* a mix theme replaces the single background colour */
+ const o=document.querySelector('.bg-row [data-bg=""]');if(mix&&o)o.click();render()};
+F.onchange=()=>{fx=F.value;put('lora-fx',fx);render()};
+A.onchange=()=>{amt=A.value;put('lora-fx-amt',amt);render()};
+/* picking a single colour switches the mix theme off */
+const row=document.querySelector('.bg-row'),off=e=>{const t=e.target;if(t.type==='color'||t.dataset.bg){mix='';M.value='';put('lora-mix','')}};
+if(row){row.addEventListener('click',off,true);row.addEventListener('input',off,true)}
+render();
 })();
 </script>
