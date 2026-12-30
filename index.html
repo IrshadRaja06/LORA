@@ -1092,8 +1092,26 @@ $('#tpl').onchange=tplChange;$('#size').onchange=render;$('#zoom').onchange=rend
 try{const sb=localStorage.getItem('lora-badge-text');if(sb!==null)$('#badge').value=sb}catch(e){}$('#badge').oninput=()=>{try{localStorage.setItem('lora-badge-text',$('#badge').value)}catch(e){}later()};
 $('#xl').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{src=await readRows(f)}catch(x){return alert('Could not read this file')}
 const h=src.heads,g=(re,d)=>{const i=guess(h,re);return h[i>=0?i:d]};$('#nc').innerHTML=opts(h,h[nameCol(h)]);$('#pc').innerHTML=opts(h,h[priceCol(h)]);const ui=guess(h,/unit|uom|per\b/i);$('#uc').innerHTML=opts(h,ui>=0?h[ui]:'',1);const ii=guess(h,/image|photo|picture|img|url|link/i);$('#ic').innerHTML=opts(h,ii>=0?h[ii]:'',1);$('#xs').textContent=src.rows.length+' rows found in '+f.name;$('#load').onclick();document.body.classList.add('pvopen');later()};
+/* Trolley bags: all sizes of one bag go on ONE page. Works with "BAG 28 24 20" + "79/89/55" or one row per size. */
+function trolleyRows(r,desc,price,bad){
+ if(!/tro?l+e?y/i.test(desc))return null;
+ const re=/(?<![\d.])(1[6-9]|2\d|3[0-6])(?![\d.])(?!\s*(?:kg|pcs?|ltr|cm)\b)\s*(?:"|”|“|″|''|’’|'|’|inch(?:es)?\b|in\b)?/gi,sizes=[...desc.matchAll(re)].map(m=>+m[1]).sort((a,b)=>a-b);
+ const prices=price.replace(/aed/gi,'').split(/[\/\\|;,&+\-\s]+/).filter(Boolean).map(num).sort((a,b)=>a-b);
+ if(!sizes.length&&prices.length<2)return null;
+ if(!sizes.length||prices.length!==sizes.length||!prices.every(v=>v>0)){bad.push(desc.trim()+' : '+price);return[]}
+ const name=desc.replace(re,' ').replace(/\bsizes?\b|\bonly\b|\/\s*pc\b/gi,' ').replace(/[\/&,+()\-]+(?=\s|$)/g,' ').replace(/(^|\s)[\/&,+()\-]+/g,' ').replace(/\s+/g,' ').trim().toUpperCase();
+ const ic=$('#ic').value,img=String((ic&&r[ic])||'').trim();
+ return[{name,price:prices[0],pairs:sizes.map((z,i)=>[z,prices[i]]),u:'',tag:'',photo:/^(https?:|data:)/i.test(img)?img:'',on:true,photoFit:'contain',photoZoom:100,photoX:50,photoY:50}]}
+function mergeBags(list,bad){
+ const bags=new Map(),out=[];
+ list.forEach(it=>{if(!it.pairs)return out.push(it);let b=bags.get(it.name);if(!b){b={it,m:new Map(),err:false};bags.set(it.name,b);out.push(b)}
+  if(!b.it.photo)b.it.photo=it.photo;it.pairs.forEach(([z,v])=>{if(b.m.has(z)&&b.m.get(z)!==v)b.err=true;b.m.set(z,v)})});
+ return out.flatMap(b=>{if(!b.m)return[b];const q=[...b.m].sort((a,c)=>a[0]-c[0]),it=b.it;delete it.pairs;
+  if(b.err||q.some((x,i)=>i&&x[1]<q[i-1][1])){bad.push(it.name+' : '+q.map(x=>x[0]+'" = '+x[1]).join(', '));return[]}
+  if(q.length>1){it.sizes=q.map(x=>x[0]);it.price=q.map(x=>x[1]).join(' / ')}else{it.name+=' '+q[0][0]+'"';it.price=q[0][1]}
+  return[it]})}
 $('#load').onclick=()=>{const n=$('#nc').value,p=$('#pc').value,u=$('#uc').value;if(!n||!p||n===p)return alert('Choose different product and price columns');
-const ic=$('#ic').value;const add=src.rows.map(r=>({name:String(r[n]??'').trim(),price:num(r[p])===null?'':num(r[p]),u:u?String(r[u]??'').trim():'',photo:(v=>/^(https?:|data:)/i.test(v)?v:'')(ic?String(r[ic]??'').trim():''),on:true,photoFit:'contain',photoZoom:100,photoX:50,photoY:50})).filter(x=>x.name&&x.price!=='');const keep=$('#keepOld').checked;items=keep?items.concat(add):add;$('#xs').textContent=add.length+(keep?' items added to the existing list':' items loaded (previous list replaced)');list();fixRemote()};
+const ic=$('#ic').value;const bad=[];let add=src.rows.flatMap(r=>trolleyRows(r,String(r[n]??''),String(r[p]??''),bad)||[{name:String(r[n]??'').trim(),price:num(r[p])===null?'':num(r[p]),u:u?String(r[u]??'').trim():'',photo:(v=>/^(https?:|data:)/i.test(v)?v:'')(ic?String(r[ic]??'').trim():''),on:true,photoFit:'contain',photoZoom:100,photoX:50,photoY:50}]).filter(x=>x.name&&x.price!=='');add=mergeBags(add,bad);if(bad.length)alert('Please check these trolley bags in your file. They were NOT added because the sizes and prices could not be matched (write every size, and one price for each):\n\n'+bad.join('\n'));const keep=$('#keepOld').checked;items=keep?items.concat(add):add;$('#xs').textContent=add.length+(keep?' items added to the existing list':' items loaded (previous list replaced)');list();fixRemote()};
 /* ---- LORA photo tools: Excel image links, bulk upload ---- */
 const rawData=b=>new Promise(ok=>{const r=new FileReader;r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(b)});
 /* A 4 MB phone photo made every preview, print and PDF slow. Shrink each photo ONCE when it is added (max 1400 px; keeps transparency for cut-out PNGs). */
@@ -1816,6 +1834,32 @@ mk('pvClose','✕ Close',false,o);mk('pvTab','👁 Preview',true,document.body)}
  #stOut .pv{background:rgba(13,23,43,.88)!important;border:1px solid var(--line);border-radius:18px}
 }
 </style>
+<script>
+/* One trolley bag = one flyer: the price area of the chosen design becomes a size / price list */
+(()=>{
+const _m=window.mktDesign,_v=pVs;
+window.mktDesign=function(it,k,w,h,dsn){
+ const html=_m(it,k,w,h,dsn);if(!it.sizes)return html;
+ const t=document.createElement('template');t.innerHTML=html;const box=t.content.querySelector('.lpb');if(!box)return html;
+ const pr=String(it.price).split('/').map(x=>x.trim()),n=it.sizes.length;
+ const ok=pr.length===n&&pr.every((p,i)=>+p>0&&(!i||+p>=+pr[i-1]));
+ const bw=parseFloat(box.style.width)||w*.45,bh=+box.dataset.h||h*.5,rh=bh/n,fs=Math.min(rh*.82,bw*.2);
+ box.className='tsz';box.removeAttribute('data-h');box.style.position='absolute';box.style.height=bh+'mm';box.style.display='flex';box.style.flexDirection='column';box.style.gap=(rh*.06)+'mm';
+ box.innerHTML=ok?it.sizes.map((z,i)=>`<div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:space-between;padding:0 ${bw*.05}mm;background:#111;border-radius:${rh*.12}mm;font-family:Anton,Impact,sans-serif;line-height:1;white-space:nowrap"><span style="color:#fff;font-size:${fs*.72}mm">${z}&quot;</span><span style="color:#ffe600;font-size:${fs}mm"><small style="color:#ff4040;font-size:.38em;margin-right:.3em">AED</small>${E(pr[i])}</span></div>`).join(''):`<div style="color:#d00;font:700 ${bw*.07}mm sans-serif;text-align:center">CHECK PRICES: enter ${n} prices, small to large</div>`;
+ return t.innerHTML};
+pVs=function(it,T,w,h,half){
+ if(!it.sizes)return _v(it,T,w,h,half);
+ if(half)return window.mktDesign(it,'vs',w,h,'clean');
+ const t=document.createElement('template');t.innerHTML=_v(it,T,w,h,half);
+ const pill=t.content.querySelector('.pill'),nm=t.content.querySelector('.nm');
+ const pr=String(it.price).split('/').map(x=>x.trim()),n=it.sizes.length,rh=h*.46/n,fs=Math.min(rh*.8,w*.15);
+ const ok=pr.length===n&&pr.every((p,i)=>+p>0&&(!i||+p>=+pr[i-1]));
+ nm.style.top='83%';nm.style.bottom='3%';nm.dataset.fit=w*.09;
+ const d=document.createElement('div');d.style.cssText=`position:absolute;left:5%;right:5%;top:35%;height:46%;display:flex;flex-direction:column;gap:${h*.008}mm`;
+ d.innerHTML=ok?it.sizes.map((z,i)=>`<div style="flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr 1.4fr;align-items:center;text-align:center;background:#fff;border:1.2mm solid #e30613;border-radius:5mm;font-family:Anton,Impact,sans-serif;line-height:1;white-space:nowrap"><span style="color:#111;font-size:${fs*.8}mm">${z}&quot;</span><span style="color:#c45911;font-size:${fs*.45}mm">AED</span><span style="color:#e30613;font-size:${fs}mm">${E(pr[i])}</span></div>`).join(''):`<div style="color:#d00;font:700 ${w*.04}mm sans-serif;text-align:center">CHECK PRICES: enter ${n} prices, small to large</div>`;
+ pill.replaceWith(d);return t.innerHTML};
+})();
+</script>
 </body></html>
 
 <style id="lora-nextgen-theme">
